@@ -16,8 +16,9 @@ header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 16px
 h1{font-size:18px;margin:0 8px 0 0;white-space:nowrap}
 .nums{display:flex;flex-wrap:wrap;gap:6px}
 button,select,input{font:inherit;color:inherit}
-button{cursor:pointer;border:1px solid #c9ced6;background:#fff;border-radius:8px;padding:8px 12px;font-size:15px;line-height:1.2}
-button:hover{background:#f1f3f6}
+button{cursor:pointer;border:1px solid #c9ced6;background:#fff;border-radius:8px;padding:8px 12px;font-size:15px;line-height:1.2;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media (hover:hover){button:hover{background:#f1f3f6}}
+button:active{filter:brightness(.92)}
 button:disabled{opacity:.5;cursor:default}
 button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .nums button{min-width:46px;padding:7px 8px}
@@ -35,7 +36,7 @@ aside{width:350px;padding:14px 16px 16px 4px;display:flex;flex-direction:column;
 .row{display:flex;flex-wrap:wrap;gap:6px}
 .row button{flex:1 1 auto}
 button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
-button.primary:hover{background:#bf3a21}
+@media (hover:hover){button.primary:hover{background:#bf3a21}}
 ol#steps{margin:8px 0 0;padding-left:1.6em;font-size:15px;line-height:1.55}
 ol#steps li{margin-bottom:4px}
 ol#steps li .why{display:block;font-size:12.5px;color:var(--sub)}
@@ -52,9 +53,23 @@ select{padding:5px 4px;border:1px solid #c9ced6;border-radius:6px;font-size:15px
 .prow .from{min-width:1.2em;text-align:center;font-weight:700}
 .small{font-size:12.5px;color:var(--sub);line-height:1.5}
 @media (max-width:900px){
-  main{flex-direction:column}
-  #stage{min-height:56vh}
-  aside{width:auto;padding:0 12px 12px}
+  /* スマホ・縦長タブレット：ページ全体を普通にスクロールさせ、図は上に貼り付けて常に見えるようにする */
+  html,body{height:auto}
+  body{display:block}
+  header{padding:8px 10px;gap:8px}
+  h1{font-size:16px}
+  .nums{gap:5px;flex:1 1 100%}
+  .nums button{min-width:0;flex:1 0 40px;padding:8px 4px;font-size:14px}
+  main{display:block}
+  #stage{position:sticky;top:0;z-index:5;height:50vh;height:50svh;min-height:280px;margin:0 0 10px;border-radius:0;border-width:0 0 1px;box-shadow:0 4px 10px rgba(0,0,0,.06)}
+  #probTitle{font-size:18px;left:12px;top:8px}
+  #tip{font-size:12px;left:12px;bottom:8px;right:12px}
+  aside{width:auto;padding:0 10px 24px;overflow:visible}
+  .row button{padding:11px 10px}
+  .prow{grid-template-columns:20px auto minmax(0,1fr) auto 64px auto;gap:5px;font-size:14px}
+  .prow select{width:100%;padding:8px 4px}
+  select,input{font-size:16px}           /* iPhoneで入力時に画面が勝手に拡大されないように */
+  .prow input[type=number],.dims input[type=number]{padding:8px 6px;font-size:16px}
 }
 </style>
 </head>
@@ -426,6 +441,11 @@ function scr(p,off){
     const m=S.obl,ox=c.x+OBL_K*c.y*Math.cos(OBL_TH),oy=c.z+OBL_K*c.y*Math.sin(OBL_TH);
     X=X*(1-m)+ox*m;Y=Y*(1-m)+oy*m;
   }
+  if(W<600||H<520){                    // スマホ：上の問題番号と下の案内文を避けて描く
+    const top=34,bot=50,Hh=Math.max(120,H-top-bot);
+    const sc=Math.min(W,Hh)/3.0*S.zoom/MAXD;
+    return {x:W/2+X*sc,y:top+Hh/2-Y*sc,z:q.Z};
+  }
   const sc=Math.min(W,H)/2.75*S.zoom/MAXD;
   return {x:W/2+X*sc,y:H/2+20-Y*sc,z:q.Z};
 }
@@ -577,10 +597,10 @@ function updatePanel(){
   $('bAns').textContent=S.answer?'答えをかくす':'答えを見る';
   if(S.free){
     const k=S.fp.findIndex(q=>!q);let msg;
-    if(k>=0) msg=`立体の辺をクリックすると、点${NAMES[k]} を置けます（右の欄で辺と長さを選んでもかまいません）。`;
+    if(k>=0) msg=`立体の辺をクリック（タップ）すると、点${NAMES[k]} を置けます（この欄で辺と長さを選んでもかまいません）。`;
     else if(!S.cut) msg='3つの点が一直線上にある（または重なっている）ので、切る平面が1つに決まりません。点を動かしてください。';
     else if(S.cut.pieces.length<2) msg='3つの点が同じ面の上にあるので、立体は2つに分かれません（切り口はその面そのものです）。';
-    else msg='点はドラッグで動かせます（辺から辺へ移すこともできます）。';
+    else msg='点はドラッグ（指でなぞる）で動かせます（辺から辺へ移すこともできます）。';
     $('msg').textContent=msg;
   }
 }
@@ -704,43 +724,65 @@ function nearestOnEdges(m){
   t=Math.max(0,Math.min(L,t));
   return {ei:best.ei,t,d:best.d};
 }
-function hitPoint(m){
+function hitPoint(m,touch){
   if(!S.free||S.split>0.001||S.hide>0) return -1;
-  let k=-1,bd=16;
+  let k=-1,bd=touch?30:16;
   S.fp.forEach((q,i)=>{if(!q) return;const s=scr(pointOnEdge(q.ei,q.t));const d=Math.hypot(s.x-m.x,s.y-m.y);if(d<bd){bd=d;k=i;}});
   return k;
 }
-let drag=null;
+/* 指・マウスの両方に対応。1本指（マウス）＝回転・点の移動、2本指＝拡大・縮小 */
+let drag=null,pinch=null;
+const touches=new Map();
+const clampZoom=z=>Math.max(.5,Math.min(2.5,z));
+function pinchDist(){const [a,b]=[...touches.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1;}
 cv.addEventListener('pointerdown',e=>{
-  cv.setPointerCapture(e.pointerId);
-  const m=canvasPos(e),k=hitPoint(m);
-  drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,point:k};
+  e.preventDefault();
+  try{cv.setPointerCapture(e.pointerId);}catch(_){}
+  touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(touches.size>=2){                 // 2本目の指：回転・点の移動をやめて拡大・縮小へ
+    drag=null;pinch={d:pinchDist(),z:S.zoom};cv.classList.remove('dragging','onpoint');return;
+  }
+  const touch=e.pointerType!=='mouse';
+  const m=canvasPos(e),k=hitPoint(m,touch);
+  drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,point:k,touch};
   cv.classList.add(k>=0?'onpoint':'dragging');
 });
 cv.addEventListener('pointermove',e=>{
-  if(!drag){cv.classList.toggle('onpoint',hitPoint(canvasPos(e))>=0);return;}
+  if(touches.has(e.pointerId)) touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch){
+    if(touches.size>=2){S.zoom=clampZoom(pinch.z*pinchDist()/pinch.d);draw();}
+    return;
+  }
+  if(!drag){if(e.pointerType==='mouse') cv.classList.toggle('onpoint',hitPoint(canvasPos(e))>=0);return;}
   if(drag.point>=0){
     const r=nearestOnEdges(canvasPos(e)),q=S.fp[drag.point];
     if(q.ei!==r.ei||Math.abs(q.t-r.t)>1e-9){S.fp[drag.point]={ei:r.ei,t:r.t};syncFree();refresh(true);}
     return;
   }
-  if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<5&&S.obl>0) return;
+  if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<(drag.touch?8:5)&&S.obl>0) return;
   S.cam=null;
   if(S.oblTarget>0){S.oblTarget=0;kick();}
   S.yaw+=(e.clientX-drag.x)*0.009;
   S.pitch=Math.max(-Math.PI/2,Math.min(Math.PI/2,S.pitch+(e.clientY-drag.y)*0.009));
   drag.x=e.clientX;drag.y=e.clientY;draw();
 });
-cv.addEventListener('pointerup',e=>{
+function endPointer(e,cancel){
+  touches.delete(e.pointerId);
   cv.classList.remove('dragging');
-  if(drag&&drag.point<0&&S.free&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<5) place(canvasPos(e));
+  if(pinch){if(touches.size<2) pinch=null;drag=null;return;}  // 拡大・縮小のあとは、指を全部離すまで回転しない
+  if(!cancel&&drag&&drag.point<0&&S.free&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<(drag.touch?10:5)) place(canvasPos(e),drag.touch);
   drag=null;
-});
-cv.addEventListener('wheel',e=>{e.preventDefault();S.zoom=Math.max(.5,Math.min(2.5,S.zoom*Math.exp(-e.deltaY*0.0012)));draw();},{passive:false});
-function place(m){
+}
+cv.addEventListener('pointerup',e=>endPointer(e,false));
+cv.addEventListener('pointercancel',e=>endPointer(e,true));
+cv.addEventListener('lostpointercapture',e=>{if(touches.has(e.pointerId)) endPointer(e,true);});
+cv.addEventListener('wheel',e=>{e.preventDefault();S.zoom=clampZoom(S.zoom*Math.exp(-e.deltaY*0.0012));draw();},{passive:false});
+/* iOS Safari の画面全体の拡大（ジェスチャー）を図の上では止める */
+['gesturestart','gesturechange'].forEach(t=>cv.addEventListener(t,e=>e.preventDefault()));
+function place(m,touch){
   if(S.split>0.001||S.hide>0) return;
   const k=S.fp.findIndex(q=>!q);if(k<0) return;
-  const r=nearestOnEdges(m);if(r.d>22) return;
+  const r=nearestOnEdges(m);if(r.d>(touch?36:22)) return;
   S.fp[k]={ei:r.ei,t:r.t};syncFree();refresh(true);
 }
 window.addEventListener('keydown',e=>{
@@ -763,6 +805,10 @@ window.__check=()=>{
   const out=PROBLEMS.map((p,i)=>{const c=computeCut(["P","Q","R"].map(k=>A(p[k])));return `(${i+1}) ${classify(c.sec)} 頂点${c.sec.length} 立体${c.pieces.length}`;});
   buildBox(keep);return out;
 };
+
+/* 指で操作する端末では、案内文を指の操作に合わせる */
+if(window.matchMedia&&matchMedia('(hover:none) and (pointer:coarse)').matches)
+  $('tip').textContent='指でなぞって回転　／　2本指で拡大・縮小';
 
 buildFreeRows();
 load(0);
