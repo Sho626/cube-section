@@ -23,7 +23,7 @@ h1{font-size:18px;margin:0 4px 0 0;white-space:nowrap}
 /* 問題の選び方：まとまり（トレーニング①など）を選ぶ欄＋そのまとまりの問題ボタン＋前後の矢印を1行に */
 .nums{display:flex;flex-wrap:nowrap;gap:8px;align-items:center;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
 .grp{display:flex;flex-wrap:nowrap;gap:5px;align-items:center;flex:0 0 auto}
-#grpSel{flex:0 0 auto;font-weight:700;font-size:15px;padding:7px 6px;border:1px solid #c9ced6;border-radius:8px;background:#fff}
+#grpSel{position:sticky;left:0;z-index:1;flex:0 0 auto;font-weight:700;font-size:15px;padding:7px 6px;border:1px solid #c9ced6;border-radius:8px;background:#fff}
 .navs{display:flex;gap:5px;flex:0 0 auto}
 .navs button{min-width:40px;padding:7px 8px}
 .gl{font-size:12.5px;color:var(--sub);font-weight:700;margin-right:2px;white-space:nowrap}
@@ -53,7 +53,7 @@ aside{width:360px;padding:14px 16px 16px 4px;display:flex;flex-direction:column;
 .box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
 .box h2{font-size:13px;color:var(--sub);margin:0 0 8px;font-weight:600}
 .box h3{font-size:13px;color:var(--sub);margin:10px 0 6px;font-weight:600}
-#qText{font-size:15px;line-height:1.65;margin:0}
+#qText{font-size:15px;line-height:1.65;margin:0;white-space:pre-line}
 .row{display:flex;flex-wrap:wrap;gap:6px}
 .row button{flex:1 1 auto}
 button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
@@ -81,6 +81,8 @@ select{padding:5px 4px;border:1px solid #c9ced6;border-radius:6px;font-size:15px
   body{display:block}
   /* スマホ・縦長タブレット：見出しを省き、回の切り替えと問題選びを1行にまとめる（はみ出す分は横にスクロール） */
   header{padding:6px 8px;gap:8px}
+  .sets .sh{display:none}
+  @media (max-width:560px){.sets .lf{display:none}.sets .sh{display:inline}}   /* スマホは本の名前を短く */
   @media (max-width:560px){header{flex-wrap:wrap;gap:6px}.nums{flex:1 1 100%;order:3}.navs{margin-left:auto}}   /* スマホは「回」と「問題」の2行 */
   h1{display:none}
   .sets{gap:4px}
@@ -186,7 +188,7 @@ select{padding:5px 4px;border:1px solid #c9ced6;border-radius:6px;font-size:15px
       </div>
       <div class="legend" id="showLegend" style="margin-top:8px"></div>
     </div>
-    <div class="box">
+    <div class="box" id="ansBox">
       <h2>答え</h2>
       <div class="row"><button id="bAns">答えを見る</button></div>
       <div id="answer" style="margin-top:8px"></div>
@@ -338,14 +340,6 @@ const Q_SHAPE='点P・Q・Rを通る平面で立方体を切ったときにで�
 function shapeProb(btn,title,P,Q,R,extra){
   return Object.assign({type:'cut',btn,title,q:Q_SHAPE,parts:()=>[boxPart(U1)],pts:[['P',P],['Q',Q],['R',R]],classify:true},extra||{});
 }
-/* 第11回 p.111（1辺を1とした位置。頂点または辺の真ん中の点） */
-const P11=[
-  [[1,1,1],[0,1,0],[1,0,0]],[[0,1,1],[1,0,1],[1,0,0]],[[0,0,.5],[1,0,.5],[0,1,.5]],
-  [[0,1,1],[1,1,1],[0,0,.5]],[[1,0,1],[.5,0,0],[1,.5,0]],[[0,0,0],[0,1,.5],[1,0,.5]],
-  [[0,0,0],[1,1,0],[.5,0,1]],[[1,1,1],[.5,0,1],[.5,0,0]],[[0,1,1],[0,0,0],[.5,0,1]],
-  [[0,1,1],[0,0,.5],[1,0,0]],[[0,1,1],[0,0,.5],[.5,1,0]],[[0,1,1],[0,0,.5],[1,.5,0]],
-].map((t,i)=>shapeProb(`(${i+1})`,`(${i+1})`,A(t[0]),A(t[1]),A(t[2]),{kana:true,q:'点P・Q・Rを通る平面で立方体を切ったときにできる切り口の形を、ア〜タから選びましょう。'}));
-
 /* 第14回 */
 const u=U1;
 const T1=[
@@ -496,10 +490,149 @@ const REI=(()=>{
   return out;
 })();
 
+
+/* ---------- 予習シリーズ・演習問題集（第14回）。答えは表示しない（noAns） ---------- */
+const KANA_LIST=Object.entries(KANA).map(([k,v])=>`${v} ${k}`).join('　');
+const Q_SH1='点P・Q・Rは、立方体の頂点または辺の真ん中の点です。3点P・Q・Rを通る平面で立方体を切ったときにできる切り口をかき入れ、その形を最もふさわしい名前で答えましょう。';
+const Q_SHK='点P・Q・Rは、立方体の頂点または辺の真ん中の点です。3点P・Q・Rを通る平面で切ったときにできる切り口をかき入れ、その形の最もふさわしい名前をア〜タから選びましょう。\n'+KANA_LIST;
+const sp=(btn,title,t,q)=>shapeProb(btn,title,t[0],t[1],t[2],{noAns:true,q:q||Q_SH1});
+/* 立体を3点を通る平面で切り、keep をふくむ側だけを残した立体 */
+function keepSide(part,P,Q,R,keep){
+  const n=nrm(cross(sub(Q,P),sub(R,P))),d=dot(n,P),s=Math.sign(dot(n,keep)-d),polys=[];
+  for(const F of part.faces){const g=clip(F.poly,n,d,s);if(g.length>=3&&area(g)>1e-9) polys.push({poly:g});}
+  const sec=sectionOf(part,n,d);if(sec.length>=3) polys.push({poly:sec});
+  return makePiece(polys);
+}
+const VLx=(c,skip)=>VL(c).filter(([k])=>!skip.includes(k));
+const Q_VOLA=(n,extra)=>`1辺${n}cmの立方体を3点P・Q・Rを通る平面で切ったときにできる切り口をかき入れましょう。また、頂点Aをふくむ方の立体の体積は何cm³ですか。${extra||''}`;
+const Q_AD=n=>`色のついた部分は、1辺${n}cmの立方体を1つの平面で切ったときの切り口です。（図の点の名前はこのアプリでつけたものです）`;
+const yoshu=(()=>{
+  const g1=[],g2=[],kb=[],rs=[];
+  [[u.A,mid(u.B,u.F),u.C],[u.D,mid(u.A,u.E),u.F],[mid(u.A,u.E),u.F,mid(u.B,u.C)]]
+    .forEach((t,i)=>g1.push(sp(`例1(${i+1})`,`例題1 (${i+1})`,t)));
+  [[mid(u.A,u.B),mid(u.B,u.F),mid(u.B,u.C)],[u.D,mid(u.A,u.E),u.C],[u.E,mid(u.D,u.H),mid(u.B,u.F)]]
+    .forEach((t,i)=>g1.push(sp(`類1(${i+1})`,`類題1 (${i+1})`,t)));
+  const c=corners(0,0,0,16,12,9);   // parts は後で呼ばれるので、変数を使い回さない
+  g2.push({type:'cut',btn:'例題2',title:'例題2',noAns:true,
+    q:'直方体の点Pは辺AE上、点Qは辺FG上の点で、AP＝GQ＝6cmです。この直方体を3点C・P・Qを通る平面で切ります。(1) 切り口の面が辺ADと交わる点をRとします。ARの長さは何cmですか。(2) 切り口の面が辺EFと交わる点をSとします。FSの長さは何cmですか。',
+    parts:()=>[boxPart(c)],pts:[['C',c.C],['P',on(c.A,c.E,6)],['Q',on(c.G,c.F,6)]],newNames:[[c.A,c.D,'R'],[c.E,c.F,'S']],
+    marks:[[c.D,c.C,'16cm'],[c.A,c.D,'12cm'],[c.C,c.G,'9cm'],[c.A,on(c.A,c.E,6),'6cm'],[c.G,on(c.G,c.F,6),'6cm',2]],vlabels:VL(c)});
+  const c2=corners(0,0,0,12,8,6);
+  g2.push({type:'cut',btn:'類題2',title:'類題2',noAns:true,
+    q:'直方体の点Pは辺EF上、点Qは辺CG上の点で、EP＝9cm、CQ＝4cmです。この直方体を3点A・P・Qを通る平面で切ります。(1) 切り口の面が辺DCと交わる点をRとします。CRの長さは何cmですか。(2) 切り口の面が辺FGと交わる点をSとします。FSの長さは何cmですか。',
+    parts:()=>[boxPart(c2)],pts:[['A',c2.A],['P',on(c2.E,c2.F,9)],['Q',on(c2.C,c2.G,4)]],newNames:[[c2.D,c2.C,'R'],[c2.F,c2.G,'S']],
+    marks:[[c2.D,c2.C,'12cm'],[c2.A,c2.D,'8cm'],[c2.A,c2.E,'6cm'],[c2.E,on(c2.E,c2.F,9),'9cm'],[c2.C,on(c2.C,c2.G,4),'4cm']],vlabels:VL(c2)});
+  g2.push(sp('例題3','例題3（線を延長する）',[mid(u.A,u.D),mid(u.D,u.C),mid(u.E,u.F)],'点P・Q・Rは、立方体の辺の真ん中の点です。3点P・Q・Rを通る平面で立方体を切ったときにできる切り口をかき入れ、その形を最もふさわしい名前で答えましょう。'));
+  g2.push(sp('類題3','類題3',[mid(u.A,u.D),mid(u.D,u.C),u.F],'点P・Qは、立方体の辺の真ん中の点です。3点P・Q・Rを通る平面で立方体を切ったときにできる切り口をかき入れ、その形を最もふさわしい名前で答えましょう。'));
+  g2.push(...REI);
+  [[u.A,u.F,u.C],[u.B,mid(u.E,u.F),mid(u.F,u.G)],[mid(u.D,u.H),mid(u.A,u.E),mid(u.B,u.F)],
+   [u.D,u.F,u.C],[mid(u.D,u.C),u.A,u.F],[u.D,mid(u.A,u.E),mid(u.F,u.G)]]
+    .forEach((t,i)=>kb.push(sp(`1(${i+1})`,`基本問題 1(${i+1})`,t,Q_SHK)));
+  const c6=corners(0,0,0,6,6,6);
+  kb.push({type:'cut',btn:'2(1)',title:'基本問題 2(1)',noAns:true,q:Q_VOLA(6),parts:()=>[boxPart(c6)],
+    pts:[['P',c6.D],['Q',on(c6.A,c6.E,4)],['R',c6.B]],marks:[[c6.A,on(c6.A,c6.E,4),'4cm']],vlabels:[['A',c6.A]]});
+  kb.push({type:'cut',btn:'2(2)',title:'基本問題 2(2)',noAns:true,q:Q_VOLA(6),parts:()=>[boxPart(c6)],
+    pts:[['P',c6.A],['Q',c6.E],['R',c6.C]],vlabels:[['A',c6.F]]});
+  kb.push({type:'cut',btn:'2(3)',title:'基本問題 2(3)',noAns:true,q:Q_VOLA(6),parts:()=>[boxPart(c6)],
+    pts:[['P',c6.D],['Q',on(c6.A,c6.E,3)],['R',c6.C]],marks:[[c6.A,on(c6.A,c6.E,3),'3cm']],vlabels:[['A',c6.E]]});
+  const c12=corners(0,0,0,12,12,12);
+  kb.push({type:'cut',btn:'3(1)',title:'基本問題 3(1)',noAns:true,showCut:true,q:Q_AD(12)+' aの長さは何cmですか。',parts:()=>[boxPart(c12)],
+    pts:[['P',c12.D],['Q',on(c12.E,c12.A,8)],['R',on(c12.F,c12.B,5)],['S',on(c12.G,c12.C,9)]],
+    marks:[[c12.E,on(c12.E,c12.A,8),'8cm'],[c12.F,on(c12.F,c12.B,5),'5cm'],[c12.G,on(c12.G,c12.C,9),'a']]});
+  kb.push({type:'cut',btn:'3(2)',title:'基本問題 3(2)',noAns:true,showCut:true,q:Q_AD(12)+' bの長さは何cmですか。',parts:()=>[boxPart(c12)],
+    pts:[['P',c12.D],['Q',on(c12.A,c12.E,8)],['R',on(c12.B,c12.C,6)],['S',on(c12.B,c12.F,4)]],
+    marks:[[c12.A,on(c12.A,c12.E,8),'8cm'],[c12.B,on(c12.B,c12.C,6),'6cm'],[c12.B,on(c12.B,c12.F,4),'b']]});
+  kb.push({type:'cut',btn:'3(3)',title:'基本問題 3(3)',noAns:true,showCut:true,q:Q_AD(12)+' c、dの長さはそれぞれ何cmですか。',parts:()=>[boxPart(c12)],
+    pts:[['P',c12.D],['Q',on(c12.C,c12.G,8)],['T',on(c12.E,c12.A,6)],['R',on(c12.G,c12.F,8)],['S',on(c12.E,c12.F,9)]],
+    marks:[[c12.C,on(c12.C,c12.G,8),'8cm'],[c12.E,on(c12.E,c12.A,6),'6cm'],[c12.E,on(c12.E,c12.F,9),'c'],[c12.G,on(c12.G,c12.F,8),'d']]});
+  const c4=corners(0,0,0,10,4,4);
+  kb.push({type:'cut',btn:'4',title:'基本問題 4',noAns:true,showCut:true,
+    q:'四角形PQRSは、直方体を1つの平面で切ったときの切り口です。AP＝2cm、EQ＝4cm、CS＝7cmであるとき、(1) HRの長さは何cmですか。(2) 切り分けられた2つの立体のうち、頂点Aをふくむ方の立体の体積は何cm³ですか。',
+    parts:()=>[boxPart(c4)],pts:[['P',on(c4.A,c4.B,2)],['Q',on(c4.E,c4.F,4)],['S',on(c4.C,c4.D,7)],['R',on(c4.H,c4.G,5)]],
+    marks:[[c4.E,c4.F,'10cm',2],[c4.F,c4.G,'4cm'],[c4.C,c4.G,'4cm'],[c4.A,on(c4.A,c4.B,2),'2cm'],[c4.E,on(c4.E,c4.F,4),'4cm'],[c4.C,on(c4.C,c4.D,7),'7cm']],vlabels:VL(c4)});
+  const r1=corners(0,0,0,9,6,6);
+  rs.push({type:'cut',btn:'1',title:'練習問題 1',noAns:true,
+    q:'直方体を3点P・Q・Rを通る平面で切ります。DP＝CR＝3cm、EQ＝4cmであるとき、(1) 切り口の面が辺HGと交わる点をSとします。HSの長さは何cmですか。(2) 切り分けられた2つの立体のうち、頂点Dをふくむ方の立体の体積は何cm³ですか。',
+    parts:()=>[boxPart(r1)],pts:[['P',on(r1.D,r1.A,3)],['Q',on(r1.E,r1.H,4)],['R',on(r1.C,r1.D,3)]],newNames:[[r1.H,r1.G,'S']],
+    marks:[[r1.E,r1.F,'9cm'],[r1.F,r1.G,'6cm'],[r1.C,r1.G,'6cm']],vlabels:VL(r1)});
+  const r2=corners(0,0,0,6,6,6);
+  rs.push({type:'cut',btn:'2',title:'練習問題 2',noAns:true,
+    q:'1辺6cmの立方体を3点D・P・Qを通る平面で切ります。EP＝5cm、FQ＝2cmであるとき、(1) 切り分けられた2つの立体のうち、頂点Aをふくむ方の立体の体積は何cm³ですか。(2) 切り分けられた2つの立体の表面積の差は何cm²ですか。',
+    parts:()=>[boxPart(r2)],pts:[['D',r2.D],['P',on(r2.E,r2.H,5)],['Q',on(r2.F,r2.G,2)]],
+    marks:[[r2.E,on(r2.E,r2.H,5),'5cm'],[r2.F,on(r2.F,r2.G,2),'2cm']],vlabels:VL(r2)});
+  const r3=corners(0,0,0,6,5,8),M3=mid(r3.A,r3.E);
+  rs.push({type:'cut',btn:'3(1)',title:'練習問題 3(1)',noAns:true,
+    q:'直方体の点Mは辺AEの真ん中の点です。まず、この直方体を3点A・C・Fを通る平面で切り、頂点Bをふくむ方の立体を取りのぞきました。残った立体の体積は何cm³ですか。',
+    parts:()=>[boxPart(r3)],pts:[['A',r3.A],['C',r3.C],['F',r3.F],['M',M3]],
+    marks:[[r3.E,r3.F,'6cm'],[r3.F,r3.G,'5cm'],[r3.C,r3.G,'8cm']],vlabels:VL(r3)});
+  rs.push({type:'cut',btn:'3(2)',title:'練習問題 3(2)',noAns:true,
+    q:'(1)のあと、残った立体（頂点Bの部分を取りのぞいた立体）をさらに3点D・M・Fを通る平面で切り、頂点Hをふくむ方の立体を取りのぞきました。① 残った立体には頂点が何個ありますか。② 残った立体の体積は何cm³ですか。',
+    parts:()=>[keepSide(boxPart(r3),r3.A,r3.C,r3.F,r3.E)],ref:()=>[boxPart(r3)],pts:[['D',r3.D],['M',M3],['F',r3.F]],
+    marks:[[r3.E,r3.F,'6cm'],[r3.F,r3.G,'5cm'],[r3.C,r3.G,'8cm']],vlabels:VLx(r3,['B'])});
+  const r4=corners(0,0,0,30,30,30);
+  rs.push({type:'cut',btn:'4',title:'練習問題 4（難関校対策）',noAns:true,
+    q:'1辺30cmの立方体が、部屋のすみにかべにそって置かれています。床には10cmごとに線が引かれていて、点PはEから20cm、点QはFから10cmのところにあります。この立方体を3点D・P・Qを通る平面で切ります。(1) 切り口の面が辺AEと交わる点をRとします。ARの長さは何cmですか。(2) 切り分けられた2つの立体のうち、頂点Hをふくむ方の立体の体積は何cm³ですか。',
+    parts:()=>[boxPart(r4)],pts:[['D',r4.D],['P',on(r4.E,r4.F,20)],['Q',on(r4.F,r4.G,10)]],newNames:[[r4.A,r4.E,'R']],
+    marks:[[r4.D,r4.C,'30cm'],[r4.E,on(r4.E,r4.F,20),'20cm'],[r4.F,on(r4.F,r4.G,10),'10cm']],vlabels:VL(r4)});
+  return [{label:'例題・類題1',items:g1},{label:'例題・類題2〜5',items:g2},{label:'基本問題',items:kb},{label:'練習問題',items:rs}];
+})();
+const ensyu=(()=>{
+  const kb=[],rs=[];
+  [[u.E,u.G,mid(u.B,u.F)],[mid(u.A,u.B),mid(u.E,u.F),mid(u.D,u.C)],[mid(u.A,u.E),mid(u.B,u.F),mid(u.F,u.G)],
+   [u.D,mid(u.A,u.E),mid(u.C,u.G)],[u.A,mid(u.E,u.F),u.C],[mid(u.D,u.H),u.E,mid(u.B,u.C)]]
+    .forEach((t,i)=>kb.push(sp(`1(${i+1})`,`反復問題（基本） 1(${i+1})`,t,Q_SHK)));
+  const c8=corners(0,0,0,8,8,8);
+  kb.push({type:'cut',btn:'2(1)',title:'反復問題（基本） 2(1)',noAns:true,q:Q_VOLA(8),parts:()=>[boxPart(c8)],
+    pts:[['P',c8.C],['Q',on(c8.B,c8.A,3)],['R',c8.F]],marks:[[c8.B,on(c8.B,c8.A,3),'3cm']],vlabels:[['A',c8.B]]});
+  kb.push({type:'cut',btn:'2(2)',title:'反復問題（基本） 2(2)',noAns:true,q:Q_VOLA(8),parts:()=>[boxPart(c8)],
+    pts:[['P',c8.D],['Q',c8.F],['R',c8.B]],vlabels:[['A',c8.E]]});
+  kb.push({type:'cut',btn:'2(3)',title:'反復問題（基本） 2(3)',noAns:true,q:Q_VOLA(8),parts:()=>[boxPart(c8)],
+    pts:[['P',on(c8.A,c8.D,5)],['Q',c8.E],['R',c8.F]],marks:[[c8.A,on(c8.A,c8.D,5),'5cm']],vlabels:[['A',c8.D]]});
+  const c10=corners(0,0,0,10,10,10);
+  kb.push({type:'cut',btn:'3(1)',title:'反復問題（基本） 3(1)',noAns:true,showCut:true,q:Q_AD(10)+' aの長さは何cmですか。',parts:()=>[boxPart(c10)],
+    pts:[['P',c10.D],['Q',on(c10.F,c10.B,4)],['R',on(c10.G,c10.C,6)],['S',on(c10.E,c10.A,8)]],
+    marks:[[c10.E,on(c10.E,c10.A,8),'a'],[c10.F,on(c10.F,c10.B,4),'4cm'],[c10.G,on(c10.G,c10.C,6),'6cm']]});
+  kb.push({type:'cut',btn:'3(2)',title:'反復問題（基本） 3(2)',noAns:true,showCut:true,q:Q_AD(10)+' bの長さは何cmですか。',parts:()=>[boxPart(c10)],
+    pts:[['P',c10.E],['Q',on(c10.B,c10.A,5)],['R',on(c10.F,c10.G,6)],['S',on(c10.B,c10.C,3)]],
+    marks:[[c10.B,on(c10.B,c10.A,5),'5cm'],[c10.F,on(c10.F,c10.G,6),'6cm'],[c10.B,on(c10.B,c10.C,3),'b']]});
+  kb.push({type:'cut',btn:'3(3)',title:'反復問題（基本） 3(3)',noAns:true,showCut:true,q:Q_AD(10)+' c、dの長さはそれぞれ何cmですか。',parts:()=>[boxPart(c10)],
+    pts:[['P',on(c10.A,c10.E,5)],['Q',on(c10.C,c10.D,4)],['R',c10.F],['S',on(c10.C,c10.G,2)],['T',on(c10.A,c10.D,6.25)]],
+    marks:[[c10.A,on(c10.A,c10.E,5),'5cm'],[c10.C,on(c10.C,c10.D,4),'4cm'],[c10.C,on(c10.C,c10.G,2),'c'],[c10.A,on(c10.A,c10.D,6.25),'d']]});
+  const c4=corners(0,0,0,12,6,6);
+  kb.push({type:'cut',btn:'4',title:'反復問題（基本） 4',noAns:true,showCut:true,
+    q:'四角形PQRSは、直方体を1つの平面で切ったときの切り口です。AP＝10cm、EQ＝5cm、CS＝6cmであるとき、(1) HRの長さは何cmですか。(2) 切り分けられた2つの立体のうち、頂点Aをふくむ方の立体の体積は何cm³ですか。',
+    parts:()=>[boxPart(c4)],pts:[['P',on(c4.A,c4.B,10)],['Q',on(c4.E,c4.F,5)],['S',on(c4.C,c4.D,6)],['R',on(c4.H,c4.G,1)]],
+    marks:[[c4.E,c4.F,'12cm',2],[c4.F,c4.G,'6cm'],[c4.C,c4.G,'6cm'],[c4.A,on(c4.A,c4.B,10),'10cm'],[c4.E,on(c4.E,c4.F,5),'5cm'],[c4.C,on(c4.C,c4.D,6),'6cm']],vlabels:VL(c4)});
+  const r1=corners(0,0,0,10,7,7);
+  rs.push({type:'cut',btn:'1',title:'反復問題（練習） 1',noAns:true,
+    q:'直方体を3点P・Q・Rを通る平面で切ります。DP＝1cm、AQ＝ER＝4cmであるとき、(1) 切り口の面が辺HGと交わる点をSとします。HSの長さは何cmですか。(2) 切り分けられた2つの立体のうち、頂点Hをふくむ方の立体の体積は何cm³ですか。',
+    parts:()=>[boxPart(r1)],pts:[['P',on(r1.D,r1.H,1)],['Q',on(r1.A,r1.E,4)],['R',on(r1.E,r1.F,4)]],newNames:[[r1.H,r1.G,'S']],
+    marks:[[r1.E,r1.F,'10cm',2],[r1.F,r1.G,'7cm'],[r1.C,r1.G,'7cm']],vlabels:VL(r1)});
+  const r2=corners(0,0,0,8,8,8);
+  rs.push({type:'cut',btn:'2',title:'反復問題（練習） 2',noAns:true,
+    q:'1辺8cmの立方体を3点E・P・Qを通る平面で切ります。DP＝6cm、BQ＝5cmであるとき、(1) 切り分けられた2つの立体のうち、頂点Cをふくむ方の立体の体積は何cm³ですか。(2) 切り分けられた2つの立体の表面積の差は何cm²ですか。',
+    parts:()=>[boxPart(r2)],pts:[['E',r2.E],['P',on(r2.D,r2.A,6)],['Q',on(r2.B,r2.C,5)]],
+    marks:[[r2.D,on(r2.D,r2.A,6),'6cm'],[r2.B,on(r2.B,r2.C,5),'5cm']],vlabels:VL(r2)});
+  const r3=corners(0,0,0,5,4,9),M3=mid(r3.A,r3.D);
+  rs.push({type:'cut',btn:'3(1)',title:'反復問題（練習） 3(1)',noAns:true,
+    q:'直方体の点Mは辺ADの真ん中の点です。まず、この直方体を3点B・E・Mを通る平面で切り、頂点Aをふくむ方の立体を取りのぞきました。残った立体の体積は何cm³ですか。',
+    parts:()=>[boxPart(r3)],pts:[['B',r3.B],['E',r3.E],['M',M3]],
+    marks:[[r3.E,r3.F,'5cm'],[r3.F,r3.G,'4cm'],[r3.C,r3.G,'9cm']],vlabels:VL(r3)});
+  rs.push({type:'cut',btn:'3(2)',title:'反復問題（練習） 3(2)',noAns:true,
+    q:'(1)のあと、残った立体（頂点Aの部分を取りのぞいた立体）をさらに3点C・M・Eを通る平面で切り、頂点Hをふくむ方の立体を取りのぞきました。① 残った立体には頂点が何個ありますか。② 残った立体の体積は何cm³ですか。',
+    parts:()=>[keepSide(boxPart(r3),r3.B,r3.E,M3,r3.C)],ref:()=>[boxPart(r3)],pts:[['C',r3.C],['M',M3],['E',r3.E]],
+    marks:[[r3.E,r3.F,'5cm'],[r3.F,r3.G,'4cm'],[r3.C,r3.G,'9cm']],vlabels:VLx(r3,['A'])});
+  const r4=corners(0,0,0,60,60,60);
+  rs.push({type:'cut',btn:'4',title:'反復問題（練習） 4（難関校対策）',noAns:true,
+    q:'1辺60cmの立方体が、部屋のすみにかべにそって置かれています。床には20cmごとに線が引かれていて、点PはEから20cm、点QはFから40cmのところにあります。この立方体を3点D・P・Qを通る平面で切ります。(1) 切り口の面が辺AEと交わる点をRとします。ARの長さは何cmですか。(2) 切り分けられた2つの立体のうち、頂点Hをふくむ方の立体の体積は何cm³ですか。',
+    parts:()=>[boxPart(r4)],pts:[['D',r4.D],['P',on(r4.E,r4.F,20)],['Q',on(r4.F,r4.G,40)]],newNames:[[r4.A,r4.E,'R']],
+    marks:[[r4.D,r4.C,'60cm'],[r4.E,on(r4.E,r4.F,20),'20cm'],[r4.F,on(r4.F,r4.G,40),'40cm']],vlabels:VL(r4)});
+  return [{label:'反復問題（基本）',items:kb},{label:'反復問題（練習）',items:rs}];
+})();
 const SETS=[
-  {key:'11',name:'第11回',groups:[{label:'',items:P11}]},
-  {key:'14',name:'第14回',groups:[
-    {label:'例題・類題',items:REI},
+  {key:'yo',name:'予習シリーズ',short:'予習',groups:yoshu},
+  {key:'en',name:'演習問題集',short:'演習',groups:ensyu},
+  {key:'14',name:'プリント',groups:[
     {label:'トレーニング①',items:T1},{label:'トレーニング②',items:T2},{label:'トレーニング③',items:T3},
     {label:'記述①',items:[K1,K2,K3]},{label:'記述②',items:[KJ2]},{label:'応用',items:[OY3]}]},
 ];
@@ -643,10 +776,16 @@ function computeSteps(cut,given){
   const nameOf=p=>{const h=named.find(x=>same(x.p,p));return h?h.name:null;};
   const known=p=>nameOf(p)!==null;
   const extra="STUVWXYZ";let ei=0,made=[];
+  const NN=S.prob.newNames||[],reserved=new Set(NN.map(x=>x[2]));
+  const used=n=>named.some(x=>x.name===n);
   const newPoint=(p,at)=>{
-    // 自由モードでは、頂点を通るときは頂点の名前を使う
+    // 自由モードでは、頂点を通るときは頂点の名前を使う。問題で名前が決まっている点はその名前を使う
     const L=S.prob.free?locate(p):null;
-    const nm=(L&&L.vertex)?L.vertex:(extra[ei++]||"?");named.push({p,name:nm,extra:true,at});made.push({p,name:nm});return nm;};
+    const fixed=NN.find(([a,b,n])=>!used(n)&&onSeg(p,{a,b}));
+    let nm;
+    if(L&&L.vertex) nm=L.vertex;
+    else if(fixed) nm=fixed[2];
+    else{while(ei<extra.length&&(reserved.has(extra[ei])||used(extra[ei]))) ei++;nm=extra[ei++]||"?";}named.push({p,name:nm,extra:true,at});made.push({p,name:nm});return nm;};
   const dir=e=>nrm(sub(e.b,e.a));
   const par=(e,f)=>len(cross(dir(e),dir(f)))<1e-6;
   const onSeg=(p,e)=>{const dd=sub(e.b,e.a),t=dot(sub(p,e.a),dd)/dot(dd,dd);
@@ -699,7 +838,7 @@ function setOblique(deg){
 setOblique(40);
 const NAMES=["P","Q","R"];
 const S={
-  set:'11',idx:0,prob:P11[0],given:[],pts:[],cut:null,steps:[],named:[],shown:0,
+  set:'yo',idx:0,prob:null,given:[],pts:[],cut:null,steps:[],named:[],shown:0,
   split:0,splitTarget:0,hide:0,answer:false,pieces:[],view:0,
   yaw:DEFAULT_VIEW.yaw,pitch:DEFAULT_VIEW.pitch,zoom:1,obl:1,oblTarget:1,
   freeDim:v3(6,6,6),
@@ -725,6 +864,7 @@ function load(set,i){
   $('lineBox').style.display=cut?'':'none';
   $('splitBox').style.display=cut?'':'none';
   $('showBox').style.display=cut?'none':'';
+  $('ansBox').style.display=p.noAns?'none':'';
   if(!cut) buildShowBox();
   renderNums();syncFree();refresh(false);
   if(typeof updateInkBar==='function'&&$('inkMore')) updateInkBar();
@@ -743,7 +883,7 @@ function refresh(keep){
   if(S.cut&&S.cut.secs.length){
     const r=computeSteps(S.cut,S.given);S.steps=r.steps;S.named=r.named;
   }else{S.steps=[];S.named=S.given.map(g=>({p:g.p,name:g.name,extra:false,at:0}));}
-  if(!keep){S.shown=0;S.split=0;S.splitTarget=0;S.hide=0;S.answer=false;}
+  if(!keep){S.shown=p.showCut?S.steps.length:0;S.split=0;S.splitTarget=0;S.hide=0;S.answer=false;}
   else{
     S.shown=wasAll?S.steps.length:Math.min(S.shown,S.steps.length);
     if(!S.cut||S.cut.pieces.length<2){S.hide=0;}
@@ -985,8 +1125,8 @@ function drawScene(){
 /* ---------- パネル ---------- */
 function renderNums(){
   const sets=$('sets');sets.innerHTML='';
-  [...SETS.map(s=>[s.key,s.name]),['free','自由']].forEach(([k,nm])=>{
-    const b=document.createElement('button');b.textContent=nm;if(S.set===k) b.classList.add('on');
+  [...SETS.map(s=>[s.key,s.name,s.short]),['free','自由']].forEach(([k,nm,sh])=>{
+    const b=document.createElement('button');b.innerHTML=sh?`<span class="lf">${nm}</span><span class="sh">${sh}</span>`:nm;b.title=nm;if(S.set===k) b.classList.add('on');
     b.onclick=()=>load(k,0);sets.appendChild(b);
   });
   const box=$('nums');box.innerHTML='';
@@ -1461,7 +1601,7 @@ if(window.matchMedia&&matchMedia('(hover:none) and (pointer:coarse)').matches)
   $('tip').textContent='指で回転　／　2本指で拡大・縮小　／　ペンで書き込み';
 
 buildFreeRows();
-load('11',0);
+load('yo',0);
 </script>
 </body>
 </html>
