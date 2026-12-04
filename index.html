@@ -627,7 +627,46 @@ const ensyu=(()=>{
     q:'1辺60cmの立方体が、部屋のすみにかべにそって置かれています。床には20cmごとに線が引かれていて、点PはEから20cm、点QはFから40cmのところにあります。この立方体を3点D・P・Qを通る平面で切ります。(1) 切り口の面が辺AEと交わる点をRとします。ARの長さは何cmですか。(2) 切り分けられた2つの立体のうち、頂点Hをふくむ方の立体の体積は何cm³ですか。',
     parts:()=>[boxPart(r4)],pts:[['D',r4.D],['P',on(r4.E,r4.F,20)],['Q',on(r4.F,r4.G,40)]],newNames:[[r4.A,r4.E,'R']],
     marks:[[r4.D,r4.C,'60cm'],[r4.E,on(r4.E,r4.F,20),'20cm'],[r4.F,on(r4.F,r4.G,40),'40cm']],vlabels:VL(r4)});
-  return [{label:'反復問題（基本）',items:kb},{label:'反復問題（練習）',items:rs}];
+  /* トレーニング：辺を3・4・6等分する位置の印つき */
+  const tr=[];
+  const tp=(n,i,f)=>{const c=corners(0,0,0,n,n,n),t=f(c);
+    tr.push({type:'cut',btn:`1(${i})`,title:`トレーニング 1(${i})`,noAns:true,
+      q:`立方体を3点P・Q・Rを通る平面で切ったときにできる切り口の図形を、かき入れましょう。この図の印は、各辺を${n}等分する位置です。`,
+      parts:()=>[boxPart(c)],pts:[['P',t[0]],['Q',t[1]],['R',t[2]]],ticks:{c,n}});};
+  tp(3,1,c=>[on(c.A,c.B,2),c.F,on(c.B,c.C,2)]);
+  tp(3,2,c=>[on(c.D,c.H,2),on(c.F,c.G,1),on(c.C,c.G,2)]);
+  tp(3,3,c=>[on(c.A,c.B,2),on(c.E,c.F,1),on(c.F,c.G,2)]);
+  tp(4,4,c=>[on(c.D,c.C,2),on(c.A,c.B,1),on(c.E,c.F,3)]);
+  tp(4,5,c=>[c.D,on(c.E,c.H,3),c.B]);
+  tp(4,6,c=>[c.E,on(c.B,c.F,3),on(c.C,c.G,1)]);
+  tp(6,7,c=>[on(c.D,c.C,2),on(c.A,c.E,3),on(c.E,c.F,2)]);
+  tp(6,8,c=>[c.A,on(c.E,c.F,3),on(c.B,c.C,4)]);
+  tp(6,9,c=>[c.D,on(c.A,c.E,4),on(c.E,c.F,3)]);
+  /* 実戦演習 */
+  const js=[];
+  const j1=corners(0,0,0,10,10,5),M1=mid(j1.A,j1.D);
+  const Qj1='直方体の点Mは辺ADの真ん中の点です。この直方体を、直線MEをふくむ平面で切ります。切り分けられた2つの立体のうち、頂点Hをふくむ方の立体の体積は何cm³ですか。';
+  const mk1=[[j1.A,j1.E,'5cm'],[j1.E,j1.F,'10cm'],[j1.F,j1.G,'10cm']];
+  js.push({type:'cut',btn:'1(1)',title:'実戦演習 1(1)',noAns:true,q:Qj1+'\n(1) 辺FG上で頂点Gから7cmはなれたところにある点Pを通る平面で切る場合',
+    parts:()=>[boxPart(j1)],pts:[['M',M1],['E',j1.E],['P',on(j1.G,j1.F,7)]],marks:mk1,vlabels:VL(j1)});
+  js.push({type:'cut',btn:'1(2)',title:'実戦演習 1(2)',noAns:true,q:Qj1+'\n(2) 辺HG上で頂点Hから6cmはなれたところにある点Qを通る平面で切る場合',
+    parts:()=>[boxPart(j1)],pts:[['M',M1],['E',j1.E],['Q',on(j1.H,j1.G,6)]],marks:mk1,vlabels:VL(j1)});
+  const j2=corners(0,0,0,5,4,3);
+  js.push({type:'cut',btn:'2',title:'実戦演習 2',noAns:true,
+    q:'直方体を3点E・P・Qを通る平面で切ります。AP＝2cm、DQ＝3cmです。(1) 切り口の面が辺FGと交わる点をRとします。FRの長さは何cmですか。(2) 切り口の面が辺CGと交わる点をSとします。CSの長さは何cmですか。',
+    parts:()=>[boxPart(j2)],pts:[['E',j2.E],['P',on(j2.A,j2.D,2)],['Q',on(j2.D,j2.C,3)]],newNames:[[j2.F,j2.G,'R'],[j2.C,j2.G,'S']],
+    marks:[[j2.A,j2.E,'3cm'],[j2.E,j2.F,'5cm'],[j2.F,j2.G,'4cm']],vlabels:VL(j2)});
+  const j3=corners(0,0,0,6,6,6),T3=v3(-3,0,6),U3=v3(6,9,6);
+  js.push({type:'cut',btn:'3',title:'実戦演習 3',noAns:true,showCut:true,
+    q:'色のついた部分は、1辺6cmの立方体を1つの平面で切ったときの切り口です。点P・Qは辺の真ん中の点で、点T・Uは切り口の線と立方体の辺を延長してできる交点です。(1) BTの長さは何cmですか。(2) REの長さは何cmですか。(3) 三角すいF-BUTの体積は何cm³ですか。(4) 切り分けられた2つの立体のうち、頂点Bをふくむ方の立体の体積は何cm³ですか。',
+    parts:()=>[boxPart(j3)],pts:[['Q',mid(j3.A,j3.D)],['P',mid(j3.D,j3.C)],['F',j3.F],['R',on(j3.A,j3.E,2)],['S',on(j3.C,j3.G,2)],['T',T3],['U',U3]],
+    dash:[[T3,j3.A],[T3,mid(j3.A,j3.D)],[T3,on(j3.A,j3.E,2)],[U3,j3.C],[U3,mid(j3.D,j3.C)],[U3,on(j3.C,j3.G,2)]],vlabels:VL(j3)});
+  const j4=corners(0,0,0,12,12,10);
+  js.push({type:'cut',btn:'4',title:'実戦演習 4（難関校対策）',noAns:true,
+    q:'直方体を3点P・Q・Rを通る平面で切ります。AP＝8cm、DQ＝6cm、FR＝9cmであるとき、(1) 切り口の面が辺FGと交わる点をSとします。FSの長さは何cmですか。(2) 切り口の面が辺AEと交わる点をTとします。ATの長さは何cmですか。(3) 切り口の面が辺CGと交わる点をUとします。GUの長さは何cmですか。(4) 切り分けられた2つの立体のうち、頂点Hをふくむ方の立体の体積は何cm³ですか。',
+    parts:()=>[boxPart(j4)],pts:[['P',on(j4.A,j4.D,8)],['Q',on(j4.D,j4.C,6)],['R',on(j4.F,j4.E,9)]],newNames:[[j4.F,j4.G,'S'],[j4.A,j4.E,'T'],[j4.C,j4.G,'U']],
+    marks:[[j4.C,j4.G,'10cm'],[j4.F,j4.G,'12cm'],[j4.E,j4.F,'12cm']],vlabels:VL(j4)});
+  return [{label:'反復問題（基本）',items:kb},{label:'反復問題（練習）',items:rs},{label:'トレーニング',items:tr},{label:'実戦演習',items:js}];
 })();
 const SETS=[
   {key:'yo',name:'予習シリーズ',short:'予習',groups:yoshu},
@@ -1044,6 +1083,16 @@ function drawBoxInfo(){
     text(`${fmtLen(edgeLen(ei))}cm`,o.x,o.y,'#5d6573',14,600);
   }
 }
+/* 辺をn等分する位置の印（トレーニングの図と同じ） */
+function drawTicks(c,n){
+  for(const e of EDGE_NAMES){
+    const a=c[e[0]],b=c[e[1]];
+    for(let k=1;k<n;k++){
+      const q=lerp(a,b,k/n),s_=scr(q),vis=!occluded(q,SOLID.faces,VIEW);
+      ctx.beginPath();ctx.arc(s_.x,s_.y,vis?3:2.6,0,Math.PI*2);ctx.fillStyle=vis?'#5d6573':'#b9bfc8';ctx.fill();
+    }
+  }
+}
 function drawVLabels(offOf){
   for(const [name,p] of S.prob.vlabels||[]){
     if(S.named.some(nm=>same(nm.p,p)&&!(nm.extra&&nm.at>S.shown))) continue;
@@ -1091,6 +1140,9 @@ function drawScene(){
     drawWire();
     if(p.free) drawBoxInfo();
     for(const m of p.marks||[]) drawMark(m[0],m[1],m[2],'#5d6573',m[3]);
+    if(p.ticks) drawTicks(p.ticks.c,p.ticks.n);
+    for(const [a,b] of p.dash||[]){const A_=scr(a),B_=scr(b);ctx.save();ctx.strokeStyle='#7d8593';ctx.lineWidth=1.4;ctx.setLineDash([6,5]);
+      ctx.beginPath();ctx.moveTo(A_.x,A_.y);ctx.lineTo(B_.x,B_.y);ctx.stroke();ctx.restore();}
     if(hasSec&&(allShown||S.answer)){
       for(const a of p.asks||[]){
         const x=planeHit(cut,a.from,a.to);if(!x) continue;
