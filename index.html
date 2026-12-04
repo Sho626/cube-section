@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>立方体の切り口 ― 第11回 立体図形(1)</title>
+<title>立方体の切り口</title>
 <style>
 :root{
   --ink:#1d2430; --sub:#5d6573; --line:#dde0e5; --bg:#f4f3ef;
@@ -12,27 +12,32 @@
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;font-family:"Yu Gothic","YuGothic","游ゴシック","Hiragino Sans",sans-serif;font-weight:500;color:var(--ink);background:var(--bg);display:flex;flex-direction:column}
-header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line)}
-h1{font-size:18px;margin:0 8px 0 0;white-space:nowrap}
-.nums{display:flex;flex-wrap:wrap;gap:6px}
+header{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0 4px 0 0;white-space:nowrap}
+.sets{display:flex;gap:6px}
+.sets button{font-weight:700}
+.nums{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;flex:1 1 100%}
+.grp{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.gl{font-size:12.5px;color:var(--sub);font-weight:700;margin-right:2px;white-space:nowrap}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer;border:1px solid #c9ced6;background:#fff;border-radius:8px;padding:8px 12px;font-size:15px;line-height:1.2;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @media (hover:hover){button:hover{background:#f1f3f6}}
 button:active{filter:brightness(.92)}
 button:disabled{opacity:.5;cursor:default}
 button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.nums button{min-width:46px;padding:7px 8px}
+.nums button{min-width:44px;padding:7px 8px}
 main{flex:1;display:flex;min-height:0}
 #stage{flex:1;position:relative;min-width:0;background:#fff;margin:12px;border-radius:12px;border:1px solid var(--line);overflow:hidden}
 canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 canvas.dragging{cursor:grabbing}
 canvas.onpoint{cursor:move}
-#probTitle{position:absolute;left:16px;top:12px;font-size:22px;font-weight:700;pointer-events:none}
+#probTitle{position:absolute;left:16px;top:12px;font-size:20px;font-weight:700;pointer-events:none}
 #tip{position:absolute;left:16px;bottom:12px;font-size:13px;color:var(--sub);pointer-events:none}
-aside{width:350px;padding:14px 16px 16px 4px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+aside{width:360px;padding:14px 16px 16px 4px;display:flex;flex-direction:column;gap:12px;overflow:auto}
 .box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
 .box h2{font-size:13px;color:var(--sub);margin:0 0 8px;font-weight:600}
 .box h3{font-size:13px;color:var(--sub);margin:10px 0 6px;font-weight:600}
+#qText{font-size:15px;line-height:1.65;margin:0}
 .row{display:flex;flex-wrap:wrap;gap:6px}
 .row button{flex:1 1 auto}
 button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
@@ -41,7 +46,9 @@ ol#steps{margin:8px 0 0;padding-left:1.6em;font-size:15px;line-height:1.55}
 ol#steps li{margin-bottom:4px}
 ol#steps li .why{display:block;font-size:12.5px;color:var(--sub)}
 ol#steps li .pos{display:block;font-size:13.5px;color:#a12c15;font-weight:700}
-#answer{font-size:22px;font-weight:700;color:var(--accent);min-height:1.3em}
+#answer{min-height:1.3em}
+#answer .am{display:block;font-size:20px;font-weight:700;color:var(--accent);line-height:1.45}
+#answer .an{display:block;font-size:13.5px;color:var(--sub);line-height:1.6;margin-top:2px}
 #msg{font-size:13px;color:var(--sub);line-height:1.5}
 .legend{display:flex;gap:12px;font-size:13px;color:var(--sub);flex-wrap:wrap}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
@@ -58,11 +65,13 @@ select{padding:5px 4px;border:1px solid #c9ced6;border-radius:6px;font-size:15px
   body{display:block}
   header{padding:8px 10px;gap:8px}
   h1{font-size:16px}
-  .nums{gap:5px;flex:1 1 100%}
-  .nums button{min-width:0;flex:1 0 40px;padding:8px 4px;font-size:14px}
+  /* 問題ボタンは横にスクロールする1列にして、図をすぐ下に見せる */
+  .nums{gap:6px 14px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  .grp{flex:0 0 auto;flex-wrap:nowrap}
+  .nums button{min-width:40px;padding:8px 6px;font-size:14px;flex:0 0 auto}
   main{display:block}
   #stage{position:sticky;top:0;z-index:5;height:50vh;height:50svh;min-height:280px;margin:0 0 10px;border-radius:0;border-width:0 0 1px;box-shadow:0 4px 10px rgba(0,0,0,.06)}
-  #probTitle{font-size:18px;left:12px;top:8px}
+  #probTitle{font-size:16px;left:12px;top:8px}
   #tip{font-size:12px;left:12px;bottom:8px;right:12px}
   aside{width:auto;padding:0 10px 24px;overflow:visible}
   .row button{padding:11px 10px}
@@ -76,6 +85,7 @@ select{padding:5px 4px;border:1px solid #c9ced6;border-radius:6px;font-size:15px
 <body>
 <header>
   <h1>立方体の切り口</h1>
+  <div class="sets" id="sets"></div>
   <div class="nums" id="nums"></div>
 </header>
 <main>
@@ -85,6 +95,10 @@ select{padding:5px 4px;border:1px solid #c9ced6;border-radius:6px;font-size:15px
     <div id="tip">ドラッグで回転　／　ホイールで拡大・縮小　／　キー：← → 問題切替、スペース 次の線</div>
   </div>
   <aside>
+    <div class="box" id="qBox">
+      <h2>問題</h2>
+      <p id="qText"></p>
+    </div>
     <div class="box" id="freeBox" style="display:none">
       <h2>自由モードの設定</h2>
       <div class="dims">
@@ -101,7 +115,7 @@ select{padding:5px 4px;border:1px solid #c9ced6;border-radius:6px;font-size:15px
       </div>
       <div id="msg" style="margin-top:8px"></div>
     </div>
-    <div class="box">
+    <div class="box" id="lineBox">
       <h2>切り口の線</h2>
       <div class="row">
         <button class="primary" id="bNext">次の線を引く ▶</button>
@@ -112,7 +126,7 @@ select{padding:5px 4px;border:1px solid #c9ced6;border-radius:6px;font-size:15px
       </div>
       <ol id="steps"></ol>
     </div>
-    <div class="box">
+    <div class="box" id="splitBox">
       <h2>切って見る</h2>
       <div class="row">
         <button id="bSplit">2つに切り離す</button>
@@ -128,8 +142,17 @@ select{padding:5px 4px;border:1px solid #c9ced6;border-radius:6px;font-size:15px
         <span><span class="sw" style="background:var(--accent)"></span>切り口</span>
       </div>
     </div>
+    <div class="box" id="showBox" style="display:none">
+      <h2>立体を見る</h2>
+      <div class="row" id="views"></div>
+      <div class="row" style="margin-top:6px">
+        <button id="bExplode">ばらばらにする</button>
+        <button id="bReset2">向きを戻す</button>
+      </div>
+      <div class="legend" id="showLegend" style="margin-top:8px"></div>
+    </div>
     <div class="box">
-      <h2>切り口の形</h2>
+      <h2>答え</h2>
       <div class="row"><button id="bAns">答えを見る</button></div>
       <div id="answer" style="margin-top:8px"></div>
     </div>
@@ -153,21 +176,98 @@ const len=a=>Math.hypot(a.x,a.y,a.z);
 const nrm=a=>mul(a,1/len(a));
 const same=(a,b)=>len(sub(a,b))<1e-6;
 const centroid=ps=>mul(ps.reduce((s,p)=>add(s,p),v3(0,0,0)),1/ps.length);
+const lerp=(a,b,t)=>add(a,mul(sub(b,a),t));
+const mid=(a,b)=>lerp(a,b,.5);
+const on=(a,b,t)=>add(a,mul(nrm(sub(b,a)),t));   // aからbの向きへtcm進んだ点
 const TOL=1e-9;
 
-/* ---------- 立体（x:右, y:奥, z:上。上の面ABCD・下の面EFGH、AとEが手前左） ---------- */
+/* ---------- 凸多面体（立体の部品） ---------- */
+function newell(poly){
+  let x=0,y=0,z=0;
+  for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];
+    x+=(a.y-b.y)*(a.z+b.z); y+=(a.z-b.z)*(a.x+b.x); z+=(a.x-b.x)*(a.y+b.y);}
+  return v3(x,y,z);
+}
+const area=poly=>len(newell(poly))/2;
+function pushU(arr,p){ if(!arr.some(q=>same(q,p))) arr.push(p); }
+function dedupe(poly){
+  const out=[];
+  for(const p of poly){ if(!out.length||!same(out[out.length-1],p)) out.push(p); }
+  while(out.length>1&&same(out[0],out[out.length-1])) out.pop();
+  return out;
+}
+function removeCollinear(poly){
+  let changed=true;
+  while(changed&&poly.length>3){
+    changed=false;
+    for(let i=0;i<poly.length;i++){
+      const a=poly[(i+poly.length-1)%poly.length],b=poly[i],c=poly[(i+1)%poly.length];
+      if(len(cross(sub(b,a),sub(c,b)))<1e-9&&dot(sub(b,a),sub(c,b))>0){poly.splice(i,1);changed=true;break;}
+    }
+  }
+  return poly;
+}
+function clip(poly,n,d,s){
+  const out=[];
+  for(let i=0;i<poly.length;i++){
+    const a=poly[i],b=poly[(i+1)%poly.length];
+    const fa=s*(dot(n,a)-d),fb=s*(dot(n,b)-d);
+    if(fa>=-TOL) out.push(a);
+    if((fa>TOL&&fb<-TOL)||(fa<-TOL&&fb>TOL)) out.push(add(a,mul(sub(b,a),fa/(fa-fb))));
+  }
+  return dedupe(out);
+}
+function makePiece(polys,extra){
+  const faces=polys.map(p=>({poly:p.poly,cut:!!p.cut}));
+  const center=centroid(faces.flatMap(f=>f.poly));
+  for(const f of faces){
+    let n=nrm(newell(f.poly));
+    if(dot(n,sub(centroid(f.poly),center))<0) n=mul(n,-1);
+    f.n=n;f.sgn=dot(newell(f.poly),n)>0?1:-1;f.c=centroid(f.poly);
+  }
+  const map=new Map();
+  const key=(a,b)=>{const k=p=>[p.x,p.y,p.z].map(v=>v.toFixed(5)).join(',');return [k(a),k(b)].sort().join('|');};
+  faces.forEach((f,fi)=>f.poly.forEach((a,i)=>{
+    const b=f.poly[(i+1)%f.poly.length],k=key(a,b);
+    if(!map.has(k)) map.set(k,{a,b,faces:[]});
+    map.get(k).faces.push(fi);
+  }));
+  const volume=faces.reduce((s,f)=>s+dot(f.n,f.poly[0])*area(f.poly)/3,0);
+  return Object.assign({faces,center,edges:[...map.values()],volume},extra||{});
+}
+/* 面の中（ふちをふくむ）にあるか */
+function inFace(h,f,eps){
+  const P=f.poly;
+  for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];
+    if(f.sgn*dot(cross(sub(b,a),sub(h,a)),f.n)<-eps) return false;}
+  return true;
+}
+
+/* 直方体の頂点（上の面ABCD・下の面EFGH、AとEが手前左。x:右, y:奥, z:上） */
 const VN="ABCDEFGH";
 const UNIT={A:[0,0,1],B:[1,0,1],C:[1,1,1],D:[0,1,1],E:[0,0,0],F:[1,0,0],G:[1,1,0],H:[0,1,0]};
 const EDGE_NAMES=["AB","BC","CD","DA","EF","FG","GH","HE","AE","BF","CG","DH"];
 const FACE_NAMES=["ABFE","BCGF","CDHG","DAEH","ABCD","EFGH"];
-let DIM,CV,CUBE_EDGES,CUBE_FACES,CUBE,CENTER,MAXD;
+function corners(x0,y0,z0,x1,y1,z1){
+  const o={};for(const k of VN){const u=UNIT[k];o[k]=v3(u[0]?x1:x0,u[1]?y1:y0,u[2]?z1:z0);}return o;
+}
+const boxPart=c=>makePiece(FACE_NAMES.map(s=>({poly:[...s].map(k=>c[k])})));
+const tetra=(a,b,c,d)=>makePiece([[a,b,c],[a,b,d],[a,c,d],[b,c,d]].map(poly=>({poly})));
+function octa(c,r){
+  const polys=[];
+  for(const sx of [1,-1])for(const sy of [1,-1])for(const sz of [1,-1])
+    polys.push({poly:[add(c,v3(r*sx,0,0)),add(c,v3(0,r*sy,0)),add(c,v3(0,0,r*sz))]});
+  return makePiece(polys);
+}
+
+/* 自由モード用の直方体（辺に点を置くため） */
+let DIM,CV,CUBE_EDGES,CUBE;
 function buildBox(d){
   DIM=d;const vi=c=>VN.indexOf(c);
-  CV=[...VN].map(c=>{const u=UNIT[c];return v3(u[0]*d.x,u[1]*d.y,u[2]*d.z);});
+  const c=corners(0,0,0,d.x,d.y,d.z);
+  CV=[...VN].map(k=>c[k]);
   CUBE_EDGES=EDGE_NAMES.map(s=>[vi(s[0]),vi(s[1])]);
-  CUBE_FACES=FACE_NAMES.map(s=>[...s].map(c=>CV[vi(c)]));
-  CUBE=makePiece(CUBE_FACES.map(poly=>({poly})));
-  CENTER=v3(d.x/2,d.y/2,d.z/2);MAXD=Math.max(d.x,d.y,d.z);
+  CUBE=boxPart(c);
 }
 const edgeLen=ei=>{const [i,j]=CUBE_EDGES[ei];return len(sub(CV[j],CV[i]));};
 function pointOnEdge(ei,t){const [i,j]=CUBE_EDGES[ei];return add(CV[i],mul(nrm(sub(CV[j],CV[i])),t));}
@@ -196,105 +296,236 @@ function describe(p){
   return `辺${nm}上、${nm[0]}から${fmtLen(L.t)}cm`;
 }
 
-/* 教科書p.111の12問（1辺を1とした位置。頂点または辺の真ん中の点） */
-const PROBLEMS=[
-  {P:[1,1,1],Q:[0,1,0],R:[1,0,0]},
-  {P:[0,1,1],Q:[1,0,1],R:[1,0,0]},
-  {P:[0,0,.5],Q:[1,0,.5],R:[0,1,.5]},
-  {P:[0,1,1],Q:[1,1,1],R:[0,0,.5]},
-  {P:[1,0,1],Q:[.5,0,0],R:[1,.5,0]},
-  {P:[0,0,0],Q:[0,1,.5],R:[1,0,.5]},
-  {P:[0,0,0],Q:[1,1,0],R:[.5,0,1]},
-  {P:[1,1,1],Q:[.5,0,1],R:[.5,0,0]},
-  {P:[0,1,1],Q:[0,0,0],R:[.5,0,1]},
-  {P:[0,1,1],Q:[0,0,.5],R:[1,0,0]},
-  {P:[0,1,1],Q:[0,0,.5],R:[.5,1,0]},
-  {P:[0,1,1],Q:[0,0,.5],R:[1,.5,0]},
-];
+/* ---------- 問題 ---------- */
 const KANA={"三角形":"ア","二等辺三角形":"イ","直角三角形":"ウ","直角二等辺三角形":"エ","正三角形":"オ","四角形":"カ","台形":"キ","平行四辺形":"ク","ひし形":"ケ","長方形":"コ","正方形":"サ","五角形":"シ","正五角形":"ス","六角形":"セ","正六角形":"ソ","七角形":"タ"};
+const U1=corners(0,0,0,1,1,1);
+const Q_SHAPE='点P・Q・Rを通る平面で立方体を切ったときにできる切り口の形を、最もふさわしい名前で答えましょう。';
+function shapeProb(btn,title,P,Q,R,extra){
+  return Object.assign({type:'cut',btn,title,q:Q_SHAPE,parts:()=>[boxPart(U1)],pts:[['P',P],['Q',Q],['R',R]],classify:true},extra||{});
+}
+/* 第11回 p.111（1辺を1とした位置。頂点または辺の真ん中の点） */
+const P11=[
+  [[1,1,1],[0,1,0],[1,0,0]],[[0,1,1],[1,0,1],[1,0,0]],[[0,0,.5],[1,0,.5],[0,1,.5]],
+  [[0,1,1],[1,1,1],[0,0,.5]],[[1,0,1],[.5,0,0],[1,.5,0]],[[0,0,0],[0,1,.5],[1,0,.5]],
+  [[0,0,0],[1,1,0],[.5,0,1]],[[1,1,1],[.5,0,1],[.5,0,0]],[[0,1,1],[0,0,0],[.5,0,1]],
+  [[0,1,1],[0,0,.5],[1,0,0]],[[0,1,1],[0,0,.5],[.5,1,0]],[[0,1,1],[0,0,.5],[1,.5,0]],
+].map((t,i)=>shapeProb(`(${i+1})`,`(${i+1})`,A(t[0]),A(t[1]),A(t[2]),{kana:true,q:'点P・Q・Rを通る平面で立方体を切ったときにできる切り口の形を、ア〜タから選びましょう。'}));
+
+/* 第14回 */
+const u=U1;
+const T1=[
+  [u.A,mid(u.B,u.F),u.C],[u.D,u.E,u.G],[u.A,mid(u.B,u.F),mid(u.B,u.C)],
+  [u.D,mid(u.B,u.F),u.C],[mid(u.A,u.E),mid(u.B,u.F),mid(u.C,u.G)],[mid(u.A,u.B),mid(u.E,u.F),mid(u.B,u.C)],
+  [u.D,mid(u.A,u.E),u.F],[mid(u.A,u.B),u.E,u.G],[u.A,mid(u.E,u.F),mid(u.B,u.C)],
+].map((t,i)=>shapeProb(`(${i+1})`,`トレーニング① (${i+1})`,t[0],t[1],t[2]));
+
+const NOTE_PAR='向かい合う面の切り口は平行になることを使います。';
+function lenProb(btn,title,q,c,pts,marks,asks,extra){
+  return Object.assign({type:'cut',btn,title,q,parts:()=>[boxPart(c)],pts,marks,asks,note:[NOTE_PAR]},extra||{});
+}
+const T2=(()=>{
+  const out=[];
+  let c=corners(0,0,0,15,15,15),Q=on(c.E,c.F,3),R=on(c.F,c.G,8);
+  out.push(lenProb('1(1)','トレーニング② 1(1)','立方体を1つの平面で切りました。aの長さは何cmですか。',c,
+    [['P',c.A],['Q',Q],['R',R]],[[c.A,c.E,'15cm'],[Q,c.F,'12cm'],[c.F,R,'8cm']],[{name:'a',from:c.B,to:c.C}]));
+  c=corners(0,0,0,40,30,35);
+  out.push(lenProb('1(2)','トレーニング② 1(2)','直方体を1つの平面で切りました。aの長さは何cmですか。',c,
+    [['P',on(c.E,c.A,19)],['Q',on(c.F,c.B,7)],['R',on(c.D,c.A,18)]],
+    [[c.E,on(c.E,c.A,19),'19cm'],[c.F,on(c.F,c.B,7),'7cm'],[c.D,on(c.D,c.A,18),'18cm'],[c.E,c.F,'40cm'],[c.F,c.G,'30cm'],[c.C,c.G,'35cm']],
+    [{name:'a',from:c.B,to:c.C}]));
+  c=corners(0,0,0,30,30,30);
+  out.push(lenProb('2','トレーニング② 2','立方体を1つの平面で切りました。(1) aの長さは何cmですか。(2) bの長さは何cmですか。',c,
+    [['P',on(c.A,c.D,25)],['Q',on(c.G,c.C,18)],['R',c.F]],
+    [[c.A,on(c.A,c.D,25),'25cm'],[c.G,on(c.G,c.C,18),'18cm'],[c.F,c.G,'30cm']],
+    [{name:'a',from:c.A,to:c.E},{name:'b',from:c.C,to:c.D}]));
+  c=corners(0,0,0,35,18,20);
+  out.push(lenProb('3','トレーニング② 3','直方体を1つの平面で切りました。(1) aの長さは何cmですか。(2) bの長さは何cmですか。',c,
+    [['P',on(c.E,c.A,12)],['Q',on(c.F,c.G,8)],['R',c.C]],
+    [[c.D,c.C,'35cm'],[c.B,c.C,'18cm'],[c.C,c.G,'20cm'],[c.E,on(c.E,c.A,12),'12cm'],[c.F,on(c.F,c.G,8),'8cm']],
+    [{name:'a',from:c.A,to:c.D},{name:'b',from:c.E,to:c.F}]));
+  return out;
+})();
+
+const Q_VOL='立体を1つの平面で切りました。切り分けられた2つの立体のうち、頂点Aをふくむ方の立体の体積は何cm³ですか。';
+const T3=(()=>{
+  const out=[];
+  let c=corners(0,0,0,6,6,6);
+  out.push({type:'cut',btn:'1(1)',title:'トレーニング③ 1(1)',q:'立方体：'+Q_VOL,parts:()=>[boxPart(c)],
+    pts:[['P',c.E],['Q',c.B],['R',c.G]],marks:[[c.E,c.F,'6cm']],vlabels:[['A',c.F]],vol:{name:'A',p:c.F}});
+  const c2=corners(0,0,0,8,8,8);
+  out.push({type:'cut',btn:'1(2)',title:'トレーニング③ 1(2)',q:'立方体：'+Q_VOL,parts:()=>[boxPart(c2)],
+    pts:[['P',on(c2.A,c2.D,5)],['Q',c2.B],['R',c2.F]],marks:[[c2.A,on(c2.A,c2.D,5),'5cm'],[c2.E,c2.F,'8cm']],vlabels:[['A',c2.E]],vol:{name:'A',p:c2.E}});
+  const c3=corners(0,0,0,6,4,4);
+  out.push({type:'cut',btn:'1(3)',title:'トレーニング③ 1(3)',q:'直方体：'+Q_VOL,parts:()=>[boxPart(c3)],
+    pts:[['P',on(c3.A,c3.B,3)],['Q',c3.F],['R',c3.C]],
+    marks:[[c3.A,c3.D,'4cm'],[c3.A,on(c3.A,c3.B,3),'3cm'],[c3.A,c3.E,'4cm'],[c3.E,c3.F,'6cm']],vlabels:[['A',c3.E]],vol:{name:'A',p:c3.E}});
+  const c4=corners(0,0,0,6,5,10);
+  out.push({type:'cut',btn:'2',title:'トレーニング③ 2',q:'直方体を1つの平面で切りました。(1) aの長さは何cmですか。(2) 頂点Aをふくむ方の立体の体積は何cm³ですか。',
+    parts:()=>[boxPart(c4)],pts:[['P',on(c4.E,c4.A,2)],['Q',on(c4.H,c4.D,8)],['R',c4.C]],
+    marks:[[c4.E,c4.F,'6cm'],[c4.F,c4.G,'5cm'],[c4.C,c4.G,'10cm'],[c4.E,on(c4.E,c4.A,2),'2cm'],[c4.H,on(c4.H,c4.D,8),'8cm']],
+    asks:[{name:'a',from:c4.F,to:c4.B}],vlabels:[['A',c4.F]],vol:{name:'A',p:c4.F},note:[NOTE_PAR]});
+  const c5=corners(0,0,0,18,10,6);
+  out.push({type:'cut',btn:'3',title:'トレーニング③ 3',q:'直方体を1つの平面で切りました。(1) aの長さは何cmですか。(2) 頂点Aをふくむ方の立体の体積は何cm³ですか。',
+    parts:()=>[boxPart(c5)],pts:[['P',on(c5.A,c5.B,3)],['Q',on(c5.D,c5.C,8)],['R',on(c5.H,c5.G,12)]],
+    marks:[[c5.D,c5.C,'18cm',2],[on(c5.D,c5.C,8),c5.C,'10cm'],[c5.H,on(c5.H,c5.G,12),'12cm'],[c5.A,c5.E,'6cm'],[c5.A,on(c5.A,c5.B,3),'3cm'],[c5.F,c5.G,'10cm']],
+    asks:[{name:'a',from:c5.E,to:c5.F}],vlabels:[['A',c5.E]],vol:{name:'A',p:c5.E},note:[NOTE_PAR]});
+  return out;
+})();
+
+/* 記述①：1辺6cmの立方体（立体ア）と、その中の三角すい（立体イ・ウ） */
+const K=corners(0,0,0,6,6,6);
+const ALL_VL=[...VN].map(k=>[k,K[k]]);
+function tipOf(v,others){return tetra(v,...others.map(o=>mid(v,o)));}
+const KI=["B","D","E","G"],KU=["A","C","F","H"];
+const K1={type:'show',btn:'(1)',title:'記述問題に挑戦① (1)',
+  q:'1辺6cmの立方体（立体ア）の頂点BとD、BとE、BとG、DとE、EとG、GとDを結ぶと立体イができます。立体イの体積は何cm³ですか。',
+  pieces:()=>[
+    {name:'イ',color:'blue',parts:[tetra(K.B,K.D,K.E,K.G)]},
+    {name:'角',color:'yellow',parts:[tetra(K.A,K.B,K.D,K.E)]},
+    {name:'角',color:'yellow',parts:[tetra(K.C,K.B,K.D,K.G)]},
+    {name:'角',color:'yellow',parts:[tetra(K.F,K.B,K.E,K.G)]},
+    {name:'角',color:'yellow',parts:[tetra(K.H,K.D,K.E,K.G)]}],
+  views:[{label:'立方体から',show:['イ','角']},{label:'立体イだけ',show:['イ']}],
+  explode:'角を切り離す',explodeDist:0.8,legend:[['blue','立体イ'],['yellow','切り落とす角（三角すい）']],vlabels:ALL_VL,
+  answer:pcs=>{const vi=pcs.find(p=>p.name==='イ').volume,vc=pcs.find(p=>p.name==='角').volume;
+    return {main:[`立体イ ＝ ${fmtLen(vi)}cm³`],notes:[`立方体 6×6×6＝216cm³ から、角の三角すい（6×6÷2×6÷3＝${fmtLen(vc)}cm³）を4つ切り落とします。`,`216−${fmtLen(vc)}×4＝${fmtLen(vi)}cm³`]};}};
+const K2={type:'cut',btn:'(2)',title:'記述問題に挑戦① (2)',
+  q:'立体イの辺BE、BG、DG、DEをそれぞれ2等分する点を、順にI、J、K、Lとします。立体イを4点I、J、K、Lを通る平面で切ったとき、切り口の面積は何cm²ですか。',
+  parts:()=>[tetra(K.B,K.D,K.E,K.G)],ref:()=>[boxPart(K)],
+  pts:[['I',mid(K.B,K.E)],['J',mid(K.B,K.G)],['K',mid(K.D,K.G)],['L',mid(K.D,K.E)]],
+  vlabels:KI.map(k=>[k,K[k]]),classify:true,area:true,
+  note:['I、J、K、Lはどれも高さ3cmのところにあり、切り口は立方体を真ん中の高さで切った面の中の正方形です。','対角線IKとJLはどちらも6cmなので、6×6÷2＝18cm²']};
+const K3={type:'show',btn:'(3)(4)',title:'記述問題に挑戦① (3)(4)',
+  q:'立体アの頂点AとC、AとF、AとH、CとF、FとH、HとCを結んでできる立体を立体ウとします。(3) 立体ウと立体イを合わせた立体の体積は何cm³ですか。(4) 立体イと立体ウが重なってできる部分の体積は何cm³ですか。',
+  pieces:()=>[
+    {name:'重なり',color:'pink',parts:[octa(v3(3,3,3),3)]},
+    ...KI.map(k=>({name:'イ',color:'blue',parts:[tipOf(K[k],KI.filter(o=>o!==k).map(o=>K[o]))]})),
+    ...KU.map(k=>({name:'ウ',color:'yellow',parts:[tipOf(K[k],KU.filter(o=>o!==k).map(o=>K[o]))]}))],
+  ref:()=>[boxPart(K)],
+  views:[{label:'合わせた立体',show:['重なり','イ','ウ']},{label:'立体イ',show:['重なり','イ']},{label:'立体ウ',show:['重なり','ウ']},{label:'重なりだけ',show:['重なり']}],
+  explode:'ばらばらにする',legend:[['pink','重なり（正八面体）'],['blue','立体イのとがった部分'],['yellow','立体ウのとがった部分']],vlabels:ALL_VL,
+  answer:pcs=>{const vo=pcs.find(p=>p.name==='重なり').volume,vt=pcs.find(p=>p.name==='イ').volume;
+    return {main:[`(3) 合わせた立体 ＝ ${fmtLen(vo+vt*8)}cm³`,`(4) 重なった部分 ＝ ${fmtLen(vo)}cm³`],notes:[
+      `とがった部分（小さな三角すい）1つは立体イを半分の大きさにしたもので、体積は 72÷8＝${fmtLen(vt)}cm³。`,
+      `立体イ＝重なり＋とがった部分4つ なので、重なり＝72−${fmtLen(vt)}×4＝${fmtLen(vo)}cm³。`,
+      `合わせた立体＝重なり＋とがった部分8つ＝${fmtLen(vo)}＋${fmtLen(vt)}×8＝${fmtLen(vo+vt*8)}cm³。`]};}};
+
+/* 記述②：1辺6cmの立方体を3つ重ねた立体 */
+const L1=corners(0,0,0,6,6,6),L2=corners(6,0,0,12,6,6),L3=corners(6,0,6,12,6,12);
+const KJ2={type:'cut',btn:'(1)(2)',title:'記述問題に挑戦②',th:140,
+  q:'1辺6cmの立方体を3つ重ねた立体があります。(1) 3つの頂点A、B、Cを通る平面で切ったときの切り口をかき込みましょう。(2) 切ってできる2つの立体のうち、体積が大きい方の立体の体積は何cm³ですか。',
+  parts:()=>[boxPart(L1),boxPart(L2),boxPart(L3)],pts:[['A',L3.D],['B',L1.D],['C',L2.F]],
+  marks:[[L1.E,L1.F,'6cm'],[L2.F,L2.G,'6cm'],[L3.B,L3.F,'6cm']],vol:'max'};
+/* 応用：1辺6cmの立方体の上に1辺3cmの立方体 */
+const M1=corners(0,0,0,6,6,6),M2=corners(0,3,6,3,6,9);
+const OY3={type:'cut',btn:'3',title:'応用問題に挑戦 3',
+  q:'1辺6cmの立方体の上に、1辺3cmの立方体を角をそろえてくっつけた立体があります。3点B、C、Dを通る平面で切ったとき、点Aをふくむ方の立体の体積は何cm³ですか。',
+  parts:()=>[boxPart(M1),boxPart(M2)],pts:[['B',M2.A],['C',M2.F],['D',M2.C]],vlabels:[['A',M2.D]],
+  marks:[[M1.E,M1.F,'6cm'],[M2.A,M2.E,'3cm']],vol:{name:'A',p:M2.D}};
+
+const SETS=[
+  {key:'11',name:'第11回',groups:[{label:'',items:P11}]},
+  {key:'14',name:'第14回',groups:[
+    {label:'トレーニング①',items:T1},{label:'トレーニング②',items:T2},{label:'トレーニング③',items:T3},
+    {label:'記述①',items:[K1,K2,K3]},{label:'記述②',items:[KJ2]},{label:'応用',items:[OY3]}]},
+];
+const flat=k=>SETS.find(s=>s.key===k).groups.flatMap(g=>g.items);
+const FREE={type:'cut',free:true,title:'自由に設定',q:'立体の辺の長さと、点P・Q・Rの位置を自由に決めて切ってみましょう。'};
 
 /* ---------- 幾何計算 ---------- */
-function newell(poly){
-  let x=0,y=0,z=0;
-  for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];
-    x+=(a.y-b.y)*(a.z+b.z); y+=(a.z-b.z)*(a.x+b.x); z+=(a.x-b.x)*(a.y+b.y);}
-  return v3(x,y,z);
+let SOLID={parts:[],ref:[],faces:[]},CENTER=v3(0,0,0),MAXD=1;
+function setSolid(parts,ref){
+  SOLID={parts,ref:ref||[],faces:parts.flatMap(p=>p.faces)};
+  const all=[...parts,...SOLID.ref].flatMap(p=>p.faces.flatMap(f=>f.poly));
+  let lo=v3(1e9,1e9,1e9),hi=v3(-1e9,-1e9,-1e9);
+  for(const p of all){lo=v3(Math.min(lo.x,p.x),Math.min(lo.y,p.y),Math.min(lo.z,p.z));hi=v3(Math.max(hi.x,p.x),Math.max(hi.y,p.y),Math.max(hi.z,p.z));}
+  CENTER=mul(add(lo,hi),.5);MAXD=Math.max(hi.x-lo.x,hi.y-lo.y,hi.z-lo.z);
 }
-const area=poly=>len(newell(poly))/2;
-function pushU(arr,p){ if(!arr.some(q=>same(q,p))) arr.push(p); }
-function dedupe(poly){
-  const out=[];
-  for(const p of poly){ if(!out.length||!same(out[out.length-1],p)) out.push(p); }
-  while(out.length>1&&same(out[0],out[out.length-1])) out.pop();
-  return out;
+function sectionOf(part,n,d){
+  const f=p=>dot(n,p)-d,sec=[],tol=1e-9*Math.max(1,MAXD);
+  for(const e of part.edges){
+    const a=e.a,b=e.b,fa=f(a),fb=f(b);
+    if(Math.abs(fa)<tol) pushU(sec,a);
+    if(Math.abs(fb)<tol) pushU(sec,b);
+    if((fa>tol&&fb<-tol)||(fa<-tol&&fb>tol)) pushU(sec,add(a,mul(sub(b,a),fa/(fa-fb))));
+  }
+  if(sec.length<3) return [];
+  const c=centroid(sec),uu=nrm(sub(sec[0],c)),w=cross(n,uu);
+  const ang=p=>Math.atan2(dot(sub(p,c),w),dot(sub(p,c),uu));
+  sec.sort((p,q)=>ang(p)-ang(q));
+  return removeCollinear(sec);
 }
-function removeCollinear(poly){
-  let changed=true;
-  while(changed&&poly.length>3){
-    changed=false;
-    for(let i=0;i<poly.length;i++){
-      const a=poly[(i+poly.length-1)%poly.length],b=poly[i],c=poly[(i+1)%poly.length];
-      if(len(cross(sub(b,a),sub(c,b)))<1e-9){poly.splice(i,1);changed=true;break;}
+/* 同じ平面上の多角形をつなげたときの外まわり（輪） */
+function unionLoops(polys){
+  if(polys.length<=1) return polys.map(p=>p.slice());
+  const segs=[];polys.forEach(p=>p.forEach((a,i)=>segs.push([a,p[(i+1)%p.length]])));
+  const pts=[];segs.forEach(s=>{pushU(pts,s[0]);pushU(pts,s[1]);});
+  const split=[];
+  for(const [a,b] of segs){
+    const dd=sub(b,a),L2=dot(dd,dd);
+    const inner=pts.filter(p=>{const t=dot(sub(p,a),dd)/L2;return t>1e-6&&t<1-1e-6&&len(sub(p,add(a,mul(dd,t))))<1e-6;})
+      .sort((p,q)=>dot(sub(p,a),dd)-dot(sub(q,a),dd));
+    let prev=a;for(const p of [...inner,b]){split.push([prev,p]);prev=p;}
+  }
+  const key=p=>[p.x,p.y,p.z].map(v=>v.toFixed(4)).join(',');
+  const skey=s=>[key(s[0]),key(s[1])].sort().join('|');
+  const cnt=new Map();split.forEach(s=>{const k=skey(s);cnt.set(k,(cnt.get(k)||0)+1);});
+  const keep=split.filter(s=>cnt.get(skey(s))===1),used=keep.map(()=>false),loops=[];
+  for(let i=0;i<keep.length;i++){
+    if(used[i]) continue;used[i]=true;
+    const loop=[keep[i][0]];let cur=keep[i][1],guard=0;
+    while(!same(cur,loop[0])&&guard++<2000){
+      loop.push(cur);
+      const j=keep.findIndex((s,k)=>!used[k]&&(same(s[0],cur)||same(s[1],cur)));
+      if(j<0) break;
+      used[j]=true;cur=same(keep[j][0],cur)?keep[j][1]:keep[j][0];
+    }
+    if(loop.length>=3) loops.push(removeCollinear(loop));
+  }
+  return loops;
+}
+/* 同じ側の部品どうしが接している面（中に隠れる面）に印をつける */
+function markInternal(parts){
+  for(let i=0;i<parts.length;i++)for(let j=0;j<parts.length;j++){
+    if(i===j) continue;
+    for(const fa of parts[i].faces)for(const fb of parts[j].faces){
+      if(fa.cut||fb.cut||dot(fa.n,fb.n)>-1+1e-6) continue;
+      if(Math.abs(dot(fa.n,sub(fb.poly[0],fa.poly[0])))>1e-6) continue;
+      if(fa.poly.every(p=>inFace(p,fb,1e-6))) fa.internal=true;
     }
   }
-  return poly;
 }
-function clip(poly,n,d,s){
-  const out=[];
-  for(let i=0;i<poly.length;i++){
-    const a=poly[i],b=poly[(i+1)%poly.length];
-    const fa=s*(dot(n,a)-d),fb=s*(dot(n,b)-d);
-    if(fa>=-TOL) out.push(a);
-    if((fa>TOL&&fb<-TOL)||(fa<-TOL&&fb>TOL)) out.push(add(a,mul(sub(b,a),fa/(fa-fb))));
-  }
-  return dedupe(out);
+function groupPiece(o){
+  const parts=o.parts;markInternal(parts);
+  const volume=parts.reduce((a,p)=>a+p.volume,0);
+  const center=mul(parts.reduce((a,p)=>add(a,mul(p.center,p.volume)),v3(0,0,0)),1/volume);
+  const cutPolys=parts.flatMap(p=>p.faces.filter(f=>f.cut).map(f=>f.poly));
+  return Object.assign(o,{volume,center,cutLoops:unionLoops(cutPolys)});
 }
-function makePiece(polys,extra){
-  const faces=polys.map(p=>({poly:p.poly,cut:!!p.cut}));
-  const center=centroid(faces.flatMap(f=>f.poly));
-  for(const f of faces){
-    let n=nrm(newell(f.poly));
-    if(dot(n,sub(centroid(f.poly),center))<0) n=mul(n,-1);
-    f.n=n;
-  }
-  const map=new Map();
-  const key=(a,b)=>{const k=p=>[p.x,p.y,p.z].map(v=>v.toFixed(5)).join(',');return [k(a),k(b)].sort().join('|');};
-  faces.forEach((f,fi)=>f.poly.forEach((a,i)=>{
-    const b=f.poly[(i+1)%f.poly.length],k=key(a,b);
-    if(!map.has(k)) map.set(k,{a,b,faces:[]});
-    map.get(k).faces.push(fi);
-  }));
-  return Object.assign({faces,center,edges:[...map.values()]},extra||{});
-}
-
 function computeCut(pts){
   const [P,Q,R]=pts;
   let n=cross(sub(Q,P),sub(R,P));
-  if(len(n)<1e-9) return null;
-  n=nrm(n); const d=dot(n,P);
-  const f=p=>dot(n,p)-d;
-  let sec=[];
-  for(const [i,j] of CUBE_EDGES){
-    const a=CV[i],b=CV[j],fa=f(a),fb=f(b);
-    if(Math.abs(fa)<TOL) pushU(sec,a);
-    if(Math.abs(fb)<TOL) pushU(sec,b);
-    if((fa>TOL&&fb<-TOL)||(fa<-TOL&&fb>TOL)) pushU(sec,add(a,mul(sub(b,a),fa/(fa-fb))));
+  if(len(n)<1e-9*Math.max(1,MAXD*MAXD)) return null;
+  n=nrm(n);const d=dot(n,P),f=p=>dot(n,p)-d;
+  const secs=[],sides={1:[],"-1":[]};
+  for(const part of SOLID.parts){
+    const sec=sectionOf(part,n,d),hasSec=sec.length>=3&&area(sec)>1e-9;
+    if(hasSec) secs.push(sec);
+    const verts=part.faces.flatMap(F=>F.poly);
+    for(const s of [1,-1]){
+      if(!verts.some(p=>s*f(p)>1e-7)) continue;
+      const polys=[];
+      for(const F of part.faces){const g=clip(F.poly,n,d,s);if(g.length>=3&&area(g)>1e-9) polys.push({poly:g});}
+      if(hasSec) polys.push({poly:sec,cut:true});
+      sides[s].push(makePiece(polys));
+    }
   }
-  if(sec.length<3) return {n,d,sec:[],pieces:[]};
-  const c=centroid(sec),u=nrm(sub(sec[0],c)),w=cross(n,u);
-  const ang=p=>Math.atan2(dot(sub(p,c),w),dot(sub(p,c),u));
-  sec.sort((p,q)=>ang(p)-ang(q));
-  sec=removeCollinear(sec);
   const pieces=[];
-  for(const s of [1,-1]){
-    if(!CV.some(p=>s*f(p)>1e-7)) continue;
-    const polys=[];
-    for(const F of CUBE_FACES){const g=clip(F,n,d,s); if(g.length>=3&&area(g)>1e-9) polys.push({poly:g});}
-    polys.push({poly:sec,cut:true});
-    pieces.push(makePiece(polys,{side:s,color:s>0?'blue':'yellow'}));
-  }
-  return {n,d,sec,pieces};
+  for(const s of [1,-1]) if(sides[s].length) pieces.push(groupPiece({side:s,color:s>0?'blue':'yellow',parts:sides[s]}));
+  const loops=unionLoops(secs).sort((a,b)=>area(b)-area(a));
+  return {n,d,secs,loops,sec:loops[0]||[],pieces,area:secs.reduce((a,s)=>a+area(s),0)};
 }
+function planeHit(c,a,b){const fa=dot(c.n,a)-c.d,fb=dot(c.n,b)-c.d;if(Math.abs(fa-fb)<1e-12) return null;return lerp(a,b,fa/(fa-fb));}
 
 function classify(poly){
   const m=poly.length,E=[];
@@ -332,20 +563,20 @@ function classify(poly){
 
 /* 線を引く順番と説明（同じ面の2点を結ぶ／向かい合う面は平行） */
 function computeSteps(cut,given){
-  const sec=cut.sec,m=sec.length;
-  const E=[...Array(m).keys()].map(i=>({i,a:sec[i],b:sec[(i+1)%m]}));
+  const E=[];cut.loops.forEach(lp=>lp.forEach((a,k)=>E.push({i:E.length,a,b:lp[(k+1)%lp.length]})));
+  const m=E.length;
   const named=given.map(g=>({p:g.p,name:g.name,extra:false,at:0}));
   const nameOf=p=>{const h=named.find(x=>same(x.p,p));return h?h.name:null;};
   const known=p=>nameOf(p)!==null;
   const extra="STUVWXYZ";let ei=0,made=[];
   const newPoint=(p,at)=>{
     // 自由モードでは、頂点を通るときは頂点の名前を使う
-    const L=S.free?locate(p):null;
+    const L=S.prob.free?locate(p):null;
     const nm=(L&&L.vertex)?L.vertex:(extra[ei++]||"?");named.push({p,name:nm,extra:true,at});made.push({p,name:nm});return nm;};
   const dir=e=>nrm(sub(e.b,e.a));
   const par=(e,f)=>len(cross(dir(e),dir(f)))<1e-6;
-  const onSeg=(p,e)=>{const d=sub(e.b,e.a),u=dot(sub(p,e.a),d)/dot(d,d);
-    return u>-1e-9&&u<1+1e-9&&len(sub(p,add(e.a,mul(d,u))))<1e-6;};
+  const onSeg=(p,e)=>{const dd=sub(e.b,e.a),t=dot(sub(p,e.a),dd)/dot(dd,dd);
+    return t>-1e-9&&t<1+1e-9&&len(sub(p,add(e.a,mul(dd,t))))<1e-6;};
   const knownOn=e=>named.filter(x=>onSeg(x.p,e));
   const refName=f=>`${nameOf(f.a)}${nameOf(f.b)}`;
   const done=new Set(),steps=[];
@@ -378,45 +609,63 @@ function computeSteps(cut,given){
         why="同じ面の上にある2点は、まっすぐ結べる";
       }
     }
-    done.add(e.i);steps.push({i:e.i,text,why,made:made.slice()});
+    done.add(e.i);steps.push({i:e.i,a:e.a,b:e.b,text,why,made:made.slice()});
   }
   return {steps,named};
 }
 
 /* ---------- 状態 ---------- */
-const OBL_K=0.5,OBL_TH=40*Math.PI/180;
-const VOB=nrm(v3(OBL_K*Math.cos(OBL_TH),-1,OBL_K*Math.sin(OBL_TH)));
-const DEFAULT_VIEW={yaw:Math.atan2(-VOB.x,-VOB.y),pitch:Math.asin(VOB.z)};
+const OBL_K=0.5;
+let OBL_TH=40*Math.PI/180,VOB,DEFAULT_VIEW;
+function setOblique(deg){
+  OBL_TH=deg*Math.PI/180;
+  VOB=nrm(v3(OBL_K*Math.cos(OBL_TH),-1,OBL_K*Math.sin(OBL_TH)));
+  DEFAULT_VIEW={yaw:Math.atan2(-VOB.x,-VOB.y),pitch:Math.asin(VOB.z)};
+}
+setOblique(40);
 const NAMES=["P","Q","R"];
 const S={
-  prob:0,free:false,given:[],pts:[],cut:null,steps:[],named:[],shown:0,
-  split:0,splitTarget:0,hide:0,answer:false,
+  set:'11',idx:0,prob:P11[0],given:[],pts:[],cut:null,steps:[],named:[],shown:0,
+  split:0,splitTarget:0,hide:0,answer:false,pieces:[],view:0,
   yaw:DEFAULT_VIEW.yaw,pitch:DEFAULT_VIEW.pitch,zoom:1,obl:1,oblTarget:1,
   freeDim:v3(6,6,6),
   fp:[{ei:8,t:2},{ei:1,t:3},{ei:4,t:4}],  // 自由モードの例：P=辺AE上Aから2cm、Q=辺BC上Bから3cm、R=辺EF上Eから4cm
   snap:0.5,
 };
-buildBox(v3(1,1,1));
 
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
 let W=0,H=0,DPR=1;
 
-function load(i){
-  S.free=(i<0);S.prob=i;
-  buildBox(S.free?S.freeDim:v3(1,1,1));
-  if(!S.free) S.given=["P","Q","R"].map((k,j)=>({name:NAMES[j],p:A(PROBLEMS[i][k])}));
+function load(set,i){
+  S.set=set;S.idx=i;
+  const p=set==='free'?FREE:flat(set)[i];S.prob=p;
+  setOblique(p.th||40);
+  if(p.free){buildBox(S.freeDim);setSolid([CUBE]);}
+  else if(p.type==='cut'){setSolid(p.parts(),p.ref?p.ref():[]);S.given=p.pts.map(([name,pt])=>({name,p:pt}));}
+  else{S.pieces=p.pieces().map(o=>groupPiece(o));setSolid(S.pieces.flatMap(pc=>pc.parts),p.ref?p.ref():[]);S.view=0;}
   S.cam=null;S.yaw=DEFAULT_VIEW.yaw;S.pitch=DEFAULT_VIEW.pitch;S.zoom=1;S.obl=S.oblTarget=1;
-  $('freeBox').style.display=S.free?'':'none';
-  $('freeHint').style.display=S.free?'none':'';
+  const cut=p.type==='cut';
+  $('freeBox').style.display=p.free?'':'none';
+  $('freeHint').style.display=p.free?'none':'';
+  $('lineBox').style.display=cut?'':'none';
+  $('splitBox').style.display=cut?'':'none';
+  $('showBox').style.display=cut?'none':'';
+  if(!cut) buildShowBox();
   renderNums();syncFree();refresh(false);
 }
 function refresh(keep){
+  const p=S.prob;
+  if(p.type==='show'){
+    S.cut=null;S.steps=[];S.named=[];
+    if(!keep){S.split=0;S.splitTarget=0;S.answer=false;}
+    updatePanel();draw();return;
+  }
   const wasAll=S.steps.length>0&&S.shown>=S.steps.length;
-  if(S.free) S.given=S.fp.map((q,k)=>q?{name:NAMES[k],p:pointOnEdge(q.ei,q.t)}:null).filter(Boolean);
-  S.pts=S.given.length===3?S.given.map(g=>g.p):[];
+  if(p.free) S.given=S.fp.map((q,k)=>q?{name:NAMES[k],p:pointOnEdge(q.ei,q.t)}:null).filter(Boolean);
+  S.pts=S.given.length>=3?S.given.slice(0,3).map(g=>g.p):[];
   S.cut=S.pts.length===3?computeCut(S.pts):null;
-  if(S.cut&&S.cut.sec.length>=3){
+  if(S.cut&&S.cut.secs.length){
     const r=computeSteps(S.cut,S.given);S.steps=r.steps;S.named=r.named;
   }else{S.steps=[];S.named=S.given.map(g=>({p:g.p,name:g.name,extra:false,at:0}));}
   if(!keep){S.shown=0;S.split=0;S.splitTarget=0;S.hide=0;S.answer=false;}
@@ -441,12 +690,13 @@ function scr(p,off){
     const m=S.obl,ox=c.x+OBL_K*c.y*Math.cos(OBL_TH),oy=c.z+OBL_K*c.y*Math.sin(OBL_TH);
     X=X*(1-m)+ox*m;Y=Y*(1-m)+oy*m;
   }
+  const zf=S.zoom/(1+(S.prob.type==='show'?0.5:0.22)*S.split);   // 切り離したときは少し引いて全体を見せる
   if(W<600||H<520){                    // スマホ：上の問題番号と下の案内文を避けて描く
     const top=34,bot=50,Hh=Math.max(120,H-top-bot);
-    const sc=Math.min(W,Hh)/3.0*S.zoom/MAXD;
+    const sc=Math.min(W/2.5,Hh/2.9)*zf/MAXD;
     return {x:W/2+X*sc,y:top+Hh/2-Y*sc,z:q.Z};
   }
-  const sc=Math.min(W,H)/2.75*S.zoom/MAXD;
+  const sc=Math.min(W,H)/2.75*zf/MAXD;
   return {x:W/2+X*sc,y:H/2+20-Y*sc,z:q.Z};
 }
 const facing=n=>rot(n).Z>1e-6;
@@ -454,9 +704,20 @@ function viewDir(){
   const ca=Math.cos(S.yaw),sa=Math.sin(S.yaw),cb=Math.cos(S.pitch),sb=Math.sin(S.pitch);
   return v3(-sa*cb,-ca*cb,sb);
 }
+/* 点pから見る人の方へまっすぐ進んだとき、立体の面にさえぎられるか */
+function occluded(p,faces,v){
+  const eps=1e-6*Math.max(1,MAXD);
+  for(const f of faces){
+    const nv=dot(f.n,v);if(Math.abs(nv)<1e-9) continue;
+    const t=dot(f.n,sub(f.poly[0],p))/nv;
+    if(t<=eps) continue;
+    if(inFace(add(p,mul(v,t)),f,-1e-7*Math.max(1,MAXD))) return true;
+  }
+  return false;
+}
 
 /* ---------- 描画 ---------- */
-const COL={ink:'#1d2430',hid:'#6a717d',accent:'#d6452a',blue:'#7fb0de',yellow:'#f0c35e',cut:'#e8664b'};
+const COL={ink:'#1d2430',hid:'#6a717d',accent:'#d6452a',blue:'#7fb0de',yellow:'#f0c35e',pink:'#ee927c',cut:'#e8664b'};
 const FONT='"Yu Gothic","YuGothic","Hiragino Sans",sans-serif';
 function path(pts){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));}
 function seg(a,b,off,style){
@@ -465,32 +726,65 @@ function seg(a,b,off,style){
   ctx.strokeStyle=style.color;ctx.lineWidth=style.w;ctx.setLineDash(style.dash||[]);ctx.lineCap='round';
   ctx.beginPath();ctx.moveTo(A_.x,A_.y);ctx.lineTo(B_.x,B_.y);ctx.stroke();ctx.restore();
 }
-function drawPieceWire(piece,off){
-  const front=piece.faces.map(f=>facing(f.n));
-  for(const e of piece.edges) if(!e.faces.some(fi=>front[fi])) seg(e.a,e.b,off,{color:COL.hid,w:1.6,dash:[7,6]});
-  for(const e of piece.edges) if(e.faces.some(fi=>front[fi])) seg(e.a,e.b,off,{color:COL.ink,w:2.4});
-}
-function drawPieceSolid(piece,off){
-  const front=piece.faces.map(f=>facing(f.n));
-  for(const e of piece.edges) if(!e.faces.some(fi=>front[fi])) seg(e.a,e.b,off,{color:'#9aa0aa',w:1.3,dash:[6,6]});
-  piece.faces.forEach((f,fi)=>{
-    if(!front[fi]) return;
-    path(f.poly.map(p=>scr(p,off)));ctx.closePath();
-    const shade=0.78+0.22*Math.max(0,dot(f.n,nrm(v3(-0.3,-0.6,0.75))));
-    ctx.globalAlpha=f.cut?0.92:0.8;
-    ctx.fillStyle=f.cut?COL.cut:shadeColor(piece.color==='blue'?COL.blue:COL.yellow,shade);
-    ctx.fill();ctx.globalAlpha=1;
-  });
-  for(const e of piece.edges){
-    if(!e.faces.some(fi=>front[fi])) continue;
-    const onCut=e.faces.some(fi=>piece.faces[fi].cut);
-    seg(e.a,e.b,off,{color:onCut?'#a12c15':COL.ink,w:onCut?2.8:2.2});
+/* 見えるところは実線、かくれるところは点線で引く */
+let VIEW=v3(0,-1,0);
+function seg3(a,b,vis,hid){
+  const A_=scr(a),B_=scr(b);
+  const N=Math.max(2,Math.min(48,Math.round(Math.hypot(B_.x-A_.x,B_.y-A_.y)/7)));
+  const runs=[];
+  for(let i=0;i<N;i++){
+    const v=!occluded(lerp(a,b,(i+.5)/N),SOLID.faces,VIEW);
+    if(runs.length&&runs[runs.length-1][2]===v) runs[runs.length-1][1]=(i+1)/N; else runs.push([i/N,(i+1)/N,v]);
   }
+  for(const [t0,t1,v] of runs) seg(lerp(a,b,t0),lerp(a,b,t1),null,v?vis:hid);
+}
+function drawRef(){
+  for(const part of SOLID.ref){
+    const front=part.faces.map(f=>facing(f.n));
+    for(const e of part.edges){
+      const vis=e.faces.some(fi=>front[fi]);
+      seg(e.a,e.b,null,vis?{color:'#aab0b9',w:1.4}:{color:'#c3c8cf',w:1.2,dash:[5,6]});
+    }
+  }
+}
+function drawWire(){
+  for(const part of SOLID.parts) for(const e of part.edges)
+    seg3(e.a,e.b,{color:COL.ink,w:2.4},{color:COL.hid,w:1.6,dash:[7,6]});
 }
 function shadeColor(hex,k){
   const n=parseInt(hex.slice(1),16);
   const r=Math.min(255,((n>>16)&255)*k),g=Math.min(255,((n>>8)&255)*k),b=Math.min(255,(n&255)*k);
   return `rgb(${r|0},${g|0},${b|0})`;
+}
+/* 色のついた立体（切り離したとき・立体を見るとき） */
+function drawSolids(list){
+  const items=[];
+  for(const {pc,o} of list){
+    for(const part of pc.parts) for(const f of part.faces) if(!f.internal&&!f.cut) items.push({polys:[f.poly],n:f.n,c:f.c,o,pc,cut:false});
+    const cf=pc.parts.flatMap(p=>p.faces.filter(f=>f.cut));
+    if(cf.length) items.push({polys:cf.map(f=>f.poly),n:cf[0].n,c:centroid(cf.flatMap(f=>f.poly)),o,pc,cut:true,loops:pc.cutLoops});
+  }
+  for(const it of items){
+    if(facing(it.n)) continue;
+    for(const poly of it.polys) poly.forEach((a,i)=>seg(a,poly[(i+1)%poly.length],it.o,{color:'#9aa0aa',w:1.3,dash:[6,6]}));
+  }
+  // 奥の立体から順に、同じ立体の中では奥の面から順にぬる
+  const pz=new Map(list.map(x=>[x.pc,scr(x.pc.center,x.o).z]));
+  const front=items.filter(it=>facing(it.n)).map(it=>({it,pz:pz.get(it.pc),z:scr(it.c,it.o).z}))
+    .sort((a,b)=>(a.pz-b.pz)||(a.z-b.z));
+  for(const {it} of front){
+    const shade=0.78+0.22*Math.max(0,dot(it.n,nrm(v3(-0.3,-0.6,0.75))));
+    ctx.fillStyle=it.cut?COL.cut:shadeColor(COL[it.pc.color]||COL.blue,shade);
+    ctx.globalAlpha=it.cut?0.94:(S.prob.type==='show'?0.92:0.82);
+    for(const poly of it.polys){path(poly.map(p=>scr(p,it.o)));ctx.closePath();ctx.fill();}
+    ctx.globalAlpha=1;
+    if(it.cut){
+      for(const lp of it.loops) lp.forEach((a,i)=>seg(a,lp[(i+1)%lp.length],it.o,{color:'#a12c15',w:2.8}));
+    }else{
+      const poly=it.polys[0];
+      poly.forEach((a,i)=>seg(a,poly[(i+1)%poly.length],it.o,{color:COL.ink,w:2.1}));
+    }
+  }
 }
 function text(str,x,y,color,size,weight){
   ctx.font=`${weight||700} ${size}px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';
@@ -507,10 +801,20 @@ function label(p,off,name,color,size){
   ctx.beginPath();ctx.arc(o.s.x,o.s.y,5.5,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
   text(name,o.x,o.y,color,size);
 }
-function sectionEdgeVisible(a,b){
-  const faces=CUBE.faces.filter(f=>{const c=f.poly[0];return Math.abs(dot(f.n,sub(a,c)))<1e-7&&Math.abs(dot(f.n,sub(b,c)))<1e-7;});
-  if(!faces.length) return true;
-  return faces.some(f=>facing(f.n));
+/* 長さの目印（辺に沿った細い線と長さ） */
+function drawMark(a,b,str,color,level,size){
+  const A_=scr(a),B_=scr(b),c=scr(CENTER);
+  const mx=(A_.x+B_.x)/2,my=(A_.y+B_.y)/2;
+  let nx=-(B_.y-A_.y),ny=B_.x-A_.x;const L=Math.hypot(nx,ny)||1;nx/=L;ny/=L;
+  if(nx*(mx-c.x)+ny*(my-c.y)<0){nx=-nx;ny=-ny;}
+  const o=12+(level?(level-1)*22:0);
+  ctx.save();ctx.strokeStyle=color;ctx.globalAlpha=.75;ctx.lineWidth=1.2;
+  ctx.beginPath();
+  ctx.moveTo(A_.x+nx*4,A_.y+ny*4);ctx.lineTo(A_.x+nx*(o+4),A_.y+ny*(o+4));
+  ctx.moveTo(B_.x+nx*4,B_.y+ny*4);ctx.lineTo(B_.x+nx*(o+4),B_.y+ny*(o+4));
+  ctx.moveTo(A_.x+nx*o,A_.y+ny*o);ctx.lineTo(B_.x+nx*o,B_.y+ny*o);
+  ctx.stroke();ctx.restore();
+  text(str,mx+nx*(o+13),my+ny*(o+13),color,size||14,700);
 }
 function drawBoxInfo(){
   // 頂点の名前
@@ -525,41 +829,78 @@ function drawBoxInfo(){
     text(`${fmtLen(edgeLen(ei))}cm`,o.x,o.y,'#5d6573',14,600);
   }
 }
+function drawVLabels(offOf){
+  for(const [name,p] of S.prob.vlabels||[]){
+    if(S.named.some(nm=>same(nm.p,p)&&!(nm.extra&&nm.at>S.shown))) continue;
+    const off=offOf?offOf(p):null;
+    if(off===false) continue;
+    const o=outward(p,off,20);
+    ctx.beginPath();ctx.arc(o.s.x,o.s.y,4,0,Math.PI*2);ctx.fillStyle='#5d6573';ctx.fill();
+    text(name,o.x,o.y,'#3d4552',17,700);
+  }
+}
+function piecesShown(){
+  const p=S.prob;
+  if(p.type==='show'){
+    const vw=p.views[S.view].show;
+    return S.pieces.filter(pc=>vw.includes(pc.name)).map(pc=>{
+      let dv=sub(pc.center,CENTER);const L=len(dv);
+      return {pc,o:L>1e-6?mul(dv,(p.explodeDist||0.55)*MAXD*S.split/L):v3(0,0,0)};
+    });
+  }
+  const cut=S.cut;
+  return cut.pieces.filter(pc=>!(S.hide===1&&pc.color==='blue')&&!(S.hide===2&&pc.color==='yellow'))
+    .map(pc=>({pc,o:mul(cut.n,pc.side*0.34*MAXD*S.split)}));
+}
 function draw(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.clearRect(0,0,W,H);
-  const cut=S.cut,hasSec=cut&&cut.sec.length>=3;
+  VIEW=viewDir();
+  const p=S.prob;
+  drawRef();
+  if(p.type==='show'){
+    const list=piecesShown();
+    drawSolids(list);
+    drawVLabels(pt=>{const h=list.find(x=>x.pc.parts.some(pa=>pa.faces.some(f=>f.poly.some(q=>same(q,pt)))));return h?h.o:false;});
+    return;
+  }
+  const cut=S.cut,hasSec=cut&&cut.secs.length>0;
   const solidMode=hasSec&&(S.split>0.001||S.hide>0);
   if(!solidMode){
     const allShown=hasSec&&S.shown>=S.steps.length;
     if(allShown){
-      path(cut.sec.map(p=>scr(p)));ctx.closePath();
-      ctx.fillStyle='rgba(214,69,42,.22)';ctx.fill();
+      ctx.fillStyle='rgba(214,69,42,.22)';
+      for(const sc of cut.secs){path(sc.map(q=>scr(q)));ctx.closePath();ctx.fill();}
     }
-    drawPieceWire(CUBE,null);
-    if(S.free) drawBoxInfo();
+    drawWire();
+    if(p.free) drawBoxInfo();
+    for(const m of p.marks||[]) drawMark(m[0],m[1],m[2],'#5d6573',m[3]);
+    if(hasSec&&(allShown||S.answer)){
+      for(const a of p.asks||[]){
+        const x=planeHit(cut,a.from,a.to);if(!x) continue;
+        drawMark(a.from,x,S.answer?`${a.name}＝${fmtLen(len(sub(x,a.from)))}cm`:a.name,'#a12c15',0,17);
+      }
+    }
     if(hasSec){
       S.steps.slice(0,S.shown).forEach((st,k)=>{
-        const a=cut.sec[st.i],b=cut.sec[(st.i+1)%cut.sec.length];
-        const vis=sectionEdgeVisible(a,b);
-        seg(a,b,null,{color:COL.accent,w:vis?3.4:2.6,dash:vis?[]:[9,7]});
+        seg3(st.a,st.b,{color:COL.accent,w:3.4},{color:COL.accent,w:2.6,dash:[9,7]});
         if(k===S.shown-1&&!allShown){
-          const A_=scr(a),B_=scr(b);ctx.save();ctx.strokeStyle='rgba(214,69,42,.25)';ctx.lineWidth=12;ctx.lineCap='round';
+          const A_=scr(st.a),B_=scr(st.b);ctx.save();ctx.strokeStyle='rgba(214,69,42,.25)';ctx.lineWidth=12;ctx.lineCap='round';
           ctx.beginPath();ctx.moveTo(A_.x,A_.y);ctx.lineTo(B_.x,B_.y);ctx.stroke();ctx.restore();
         }
       });
     }
+    drawVLabels(null);
     for(const nm of S.named){
       if(nm.extra&&nm.at>S.shown) continue;
       label(nm.p,null,nm.name,nm.extra?COL.accent:COL.ink,nm.extra?19:21);
     }
   }else{
-    const off=pc=>mul(cut.n,pc.side*0.34*MAXD*S.split);
-    let ps=cut.pieces.filter(pc=>!(S.hide===1&&pc.color==='blue')&&!(S.hide===2&&pc.color==='yellow'));
-    ps=ps.map(pc=>({pc,o:off(pc),z:scr(pc.center,off(pc)).z})).sort((a,b)=>a.z-b.z);
-    for(const {pc,o} of ps) drawPieceSolid(pc,o);
+    const ps=piecesShown().map(x=>({...x,z:scr(x.pc.center,x.o).z})).sort((a,b)=>a.z-b.z);
+    drawSolids(ps);
     if(ps.length){
       const top=ps[ps.length-1];
+      drawVLabels(pt=>{const h=ps.find(x=>Math.sign(dot(cut.n,pt)-cut.d)===x.pc.side);return h?h.o:false;});
       for(const nm of S.named) label(nm.p,top.o,nm.name,nm.extra?'#a12c15':COL.ink,nm.extra?18:20);
     }
   }
@@ -567,35 +908,87 @@ function draw(){
 
 /* ---------- パネル ---------- */
 function renderNums(){
-  const box=$('nums');box.innerHTML='';
-  PROBLEMS.forEach((_,i)=>{
-    const b=document.createElement('button');b.textContent=`(${i+1})`;
-    if(!S.free&&S.prob===i) b.classList.add('on');
-    b.onclick=()=>load(i);box.appendChild(b);
+  const sets=$('sets');sets.innerHTML='';
+  [...SETS.map(s=>[s.key,s.name]),['free','自由']].forEach(([k,nm])=>{
+    const b=document.createElement('button');b.textContent=nm;if(S.set===k) b.classList.add('on');
+    b.onclick=()=>load(k,0);sets.appendChild(b);
   });
-  const f=document.createElement('button');f.textContent='自由';if(S.free) f.classList.add('on');
-  f.onclick=()=>load(-1);box.appendChild(f);
+  const box=$('nums');box.innerHTML='';
+  if(S.set==='free'){box.style.display='none';return;}
+  box.style.display='';
+  let idx=0;
+  for(const g of SETS.find(s=>s.key===S.set).groups){
+    const div=document.createElement('div');div.className='grp';
+    if(g.label){const sp=document.createElement('span');sp.className='gl';sp.textContent=g.label;div.appendChild(sp);}
+    for(const it of g.items){
+      const i=idx++;
+      const b=document.createElement('button');b.textContent=it.btn;
+      if(S.idx===i){b.classList.add('on');setTimeout(()=>b.scrollIntoView({block:'nearest',inline:'nearest'}),0);}
+      b.onclick=()=>load(S.set,i);div.appendChild(b);
+    }
+    box.appendChild(div);
+  }
+}
+function buildShowBox(){
+  const p=S.prob,box=$('views');box.innerHTML='';
+  p.views.forEach((vw,i)=>{
+    const b=document.createElement('button');b.textContent=vw.label;
+    b.onclick=()=>{S.view=i;updatePanel();draw();};box.appendChild(b);
+  });
+  $('showLegend').innerHTML=p.legend.map(([c,t])=>`<span><span class="sw" style="background:${COL[c]}"></span>${t}</span>`).join('');
+}
+function answerLines(){
+  const p=S.prob,c=S.cut,out=[];
+  if(p.type==='show') return p.answer(S.pieces);
+  if(!c||!c.secs.length) return {main:[],notes:[]};
+  if(p.classify||p.free){const sh=classify(c.sec);out.push(sh+(p.kana&&KANA[sh]?`（${KANA[sh]}）`:''));}
+  for(const a of p.asks||[]){const x=planeHit(c,a.from,a.to);if(x) out.push(`${a.name} ＝ ${fmtLen(len(sub(x,a.from)))}cm`);}
+  if(p.area) out.push(`切り口の面積 ＝ ${fmtLen(c.area)}cm²`);
+  const notes=(p.note||[]).slice();
+  const total=c.pieces.reduce((s,pc)=>s+pc.volume,0);
+  if(p.vol==='max'&&c.pieces.length===2){
+    const [a,b]=c.pieces.map(pc=>pc.volume).sort((x,y)=>y-x);
+    out.push(`大きい方の体積 ＝ ${fmtLen(a)}cm³`);
+    notes.push(`小さい方は ${fmtLen(b)}cm³、全体は ${fmtLen(total)}cm³ です。`);
+  }else if(p.vol){
+    const s=Math.sign(dot(c.n,p.vol.p)-c.d),pc=c.pieces.find(x=>x.side===s),other=c.pieces.find(x=>x.side!==s);
+    if(pc){out.push(`頂点${p.vol.name}をふくむ方の体積 ＝ ${fmtLen(pc.volume)}cm³`);
+      notes.push(`もう一方は ${fmtLen(other?other.volume:0)}cm³、全体は ${fmtLen(total)}cm³ です。`);}
+  }
+  if(p.free&&c.pieces.length===2){
+    const b=c.pieces.find(x=>x.color==='blue'),y=c.pieces.find(x=>x.color==='yellow');
+    notes.push(`切り口の面積 ${fmtLen(c.area)}cm²`,`体積：青い立体 ${fmtLen(b.volume)}cm³、黄色い立体 ${fmtLen(y.volume)}cm³`);
+  }
+  return {main:out,notes};
 }
 function updatePanel(){
-  $('probTitle').textContent=S.free?'自由に設定':`(${S.prob+1})`;
-  const ol=$('steps');ol.innerHTML='';
-  S.steps.slice(0,S.shown).forEach(st=>{
-    const li=document.createElement('li');
-    let h=`${st.text}<span class="why">${st.why}</span>`;
-    if(S.free) for(const m of st.made) h+=`<span class="pos">点${m.name}：${describe(m.p)}</span>`;
-    li.innerHTML=h;ol.appendChild(li);
-  });
-  const hasSec=S.cut&&S.cut.sec.length>=3;
-  $('bNext').disabled=!hasSec||S.shown>=S.steps.length;
-  $('bNext').textContent=hasSec&&S.shown>=S.steps.length?'切り口ができた':'次の線を引く ▶';
-  $('bSplit').textContent=S.splitTarget>0?'元に戻す':'2つに切り離す';
-  $('bSplit').classList.toggle('on',S.splitTarget>0);
-  $('bHide').textContent=['片方を外す','青を外す中','黄色を外す中'][S.hide];
-  $('bHide').classList.toggle('on',S.hide>0);
-  const shape=hasSec?classify(S.cut.sec):null;
-  $('answer').textContent=S.answer&&shape?`${shape}${KANA[shape]?`（${KANA[shape]}）`:''}`:'';
+  const p=S.prob;
+  $('probTitle').textContent=p.title;
+  $('qText').textContent=p.q;
+  if(p.type==='show'){
+    [...$('views').children].forEach((b,i)=>b.classList.toggle('on',i===S.view));
+    $('bExplode').textContent=S.splitTarget>0?'元に戻す':p.explode;
+    $('bExplode').classList.toggle('on',S.splitTarget>0);
+  }else{
+    const ol=$('steps');ol.innerHTML='';
+    S.steps.slice(0,S.shown).forEach(st=>{
+      const li=document.createElement('li');
+      let h=`${st.text}<span class="why">${st.why}</span>`;
+      if(p.free) for(const m of st.made) h+=`<span class="pos">点${m.name}：${describe(m.p)}</span>`;
+      li.innerHTML=h;ol.appendChild(li);
+    });
+    const hasSec=S.cut&&S.cut.secs.length>0;
+    $('bNext').disabled=!hasSec||S.shown>=S.steps.length;
+    $('bNext').textContent=hasSec&&S.shown>=S.steps.length?'切り口ができた':'次の線を引く ▶';
+    $('bSplit').textContent=S.splitTarget>0?'元に戻す':'2つに切り離す';
+    $('bSplit').classList.toggle('on',S.splitTarget>0);
+    $('bHide').textContent=['片方を外す','青を外す中','黄色を外す中'][S.hide];
+    $('bHide').classList.toggle('on',S.hide>0);
+  }
+  const ans=answerLines();
+  $('answer').innerHTML=S.answer?ans.main.map(t=>`<span class="am">${t}</span>`).join('')+ans.notes.map(t=>`<span class="an">${t}</span>`).join(''):'';
   $('bAns').textContent=S.answer?'答えをかくす':'答えを見る';
-  if(S.free){
+  if(p.free){
     const k=S.fp.findIndex(q=>!q);let msg;
     if(k>=0) msg=`立体の辺をクリック（タップ）すると、点${NAMES[k]} を置けます（この欄で辺と長さを選んでもかまいません）。`;
     else if(!S.cut) msg='3つの点が一直線上にある（または重なっている）ので、切る平面が1つに決まりません。点を動かしてください。';
@@ -633,6 +1026,7 @@ function buildFreeRows(){
   });
 }
 function syncFree(){
+  if(!S.prob.free) return;
   $('dx').value=S.freeDim.x;$('dy').value=S.freeDim.y;$('dz').value=S.freeDim.z;
   const rows=[...document.querySelectorAll('#prows .prow')];
   rows.forEach((row,k)=>{
@@ -647,7 +1041,7 @@ function syncFree(){
 function setDims(){
   const g=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?Math.min(30,v):null;};
   const x=g('dx'),y=g('dy'),z=g('dz');if(!x||!y||!z) return;
-  S.freeDim=v3(x,y,z);buildBox(S.freeDim);
+  S.freeDim=v3(x,y,z);buildBox(S.freeDim);setSolid([CUBE]);
   S.fp.forEach(q=>{if(q) q.t=Math.min(q.t,edgeLen(q.ei));});
   syncFree();refresh(true);
 }
@@ -682,7 +1076,7 @@ $('bNext').onclick=()=>{if(S.shown<S.steps.length){S.shown++;updatePanel();draw(
 $('bAll').onclick=()=>{S.shown=S.steps.length;updatePanel();draw();};
 $('bClear').onclick=()=>{S.shown=0;S.split=0;S.splitTarget=0;S.hide=0;updatePanel();draw();};
 $('bSplit').onclick=()=>{
-  if(!S.cut||S.cut.sec.length<3) return;
+  if(!S.cut||!S.cut.secs.length) return;
   S.splitTarget=S.splitTarget>0?0:1;
   if(S.splitTarget>0) S.shown=S.steps.length;
   updatePanel();kick();
@@ -692,7 +1086,7 @@ $('bHide').onclick=()=>{
   S.hide=(S.hide+1)%3;if(S.hide>0) S.shown=S.steps.length;updatePanel();draw();
 };
 $('bFace').onclick=()=>{
-  if(!S.cut||S.cut.sec.length<3) return;
+  if(!S.cut||!S.cut.secs.length) return;
   S.shown=S.steps.length;
   const cur=viewDir();
   let v=S.cut.n;if(dot(v,cur)<0) v=mul(v,-1);
@@ -705,8 +1099,16 @@ $('bFace').onclick=()=>{
   S.oblTarget=0;
   updatePanel();moveCamera(yaw,pitch);
 };
-$('bReset').onclick=()=>{S.zoom=1;S.oblTarget=1;moveCamera(DEFAULT_VIEW.yaw,DEFAULT_VIEW.pitch);};
-$('bAns').onclick=()=>{S.answer=!S.answer;updatePanel();};
+const resetView=()=>{S.zoom=1;S.oblTarget=1;moveCamera(DEFAULT_VIEW.yaw,DEFAULT_VIEW.pitch);};
+$('bReset').onclick=resetView;
+$('bReset2').onclick=resetView;
+$('bExplode').onclick=()=>{
+  S.splitTarget=S.splitTarget>0?0:1;updatePanel();
+  if(S.splitTarget>0&&S.obl>0.5){            // 見取図の向きのままだと部品が重なって見えるので、ななめ上から見る向きに変える
+    const v=nrm(v3(0.18,-1,0.32));S.oblTarget=0;moveCamera(Math.atan2(-v.x,-v.y),Math.asin(v.z));
+  }else kick();
+};
+$('bAns').onclick=()=>{S.answer=!S.answer;updatePanel();draw();};
 
 /* ---------- 操作（回転・点の配置とドラッグ・ホイール・キー） ---------- */
 function canvasPos(e){const r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
@@ -715,17 +1117,17 @@ function nearestOnEdges(m){
   for(let ei=0;ei<12;ei++){
     const [i,j]=CUBE_EDGES[ei],a=scr(CV[i]),b=scr(CV[j]);
     const dx=b.x-a.x,dy=b.y-a.y,L2=dx*dx+dy*dy||1;
-    const u=Math.max(0,Math.min(1,((m.x-a.x)*dx+(m.y-a.y)*dy)/L2));
-    const d=Math.hypot(a.x+dx*u-m.x,a.y+dy*u-m.y);
-    if(!best||d<best.d) best={ei,u,d};
+    const t=Math.max(0,Math.min(1,((m.x-a.x)*dx+(m.y-a.y)*dy)/L2));
+    const d=Math.hypot(a.x+dx*t-m.x,a.y+dy*t-m.y);
+    if(!best||d<best.d) best={ei,t,d};
   }
   const L=edgeLen(best.ei);
-  let t=Math.round(best.u*L/S.snap)*S.snap;
+  let t=Math.round(best.t*L/S.snap)*S.snap;
   t=Math.max(0,Math.min(L,t));
   return {ei:best.ei,t,d:best.d};
 }
 function hitPoint(m,touch){
-  if(!S.free||S.split>0.001||S.hide>0) return -1;
+  if(!S.prob.free||S.split>0.001||S.hide>0) return -1;
   let k=-1,bd=touch?30:16;
   S.fp.forEach((q,i)=>{if(!q) return;const s=scr(pointOnEdge(q.ei,q.t));const d=Math.hypot(s.x-m.x,s.y-m.y);if(d<bd){bd=d;k=i;}});
   return k;
@@ -770,7 +1172,7 @@ function endPointer(e,cancel){
   touches.delete(e.pointerId);
   cv.classList.remove('dragging');
   if(pinch){if(touches.size<2) pinch=null;drag=null;return;}  // 拡大・縮小のあとは、指を全部離すまで回転しない
-  if(!cancel&&drag&&drag.point<0&&S.free&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<(drag.touch?10:5)) place(canvasPos(e),drag.touch);
+  if(!cancel&&drag&&drag.point<0&&S.prob.free&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<(drag.touch?10:5)) place(canvasPos(e),drag.touch);
   drag=null;
 }
 cv.addEventListener('pointerup',e=>endPointer(e,false));
@@ -787,9 +1189,10 @@ function place(m,touch){
 }
 window.addEventListener('keydown',e=>{
   if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
-  if(e.key==='ArrowRight'){load(S.free?0:(S.prob+1)%12);}
-  else if(e.key==='ArrowLeft'){load(S.free?11:(S.prob+11)%12);}
-  else if(e.key===' '){e.preventDefault();$('bNext').click();}
+  if(S.set!=='free'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){
+    const n=flat(S.set).length;load(S.set,(S.idx+(e.key==='ArrowRight'?1:n-1))%n);
+  }
+  else if(e.key===' '){e.preventDefault();if(S.prob.type==='cut') $('bNext').click();}
 });
 
 /* ---------- サイズ ---------- */
@@ -799,11 +1202,14 @@ function resize(){
 }
 new ResizeObserver(resize).observe(cv);
 
-/* 検算用（ブラウザのコンソールから呼べる） */
+/* 検算用（ブラウザのコンソールから呼べる）：全問の答えを一覧にする */
 window.__check=()=>{
-  const keep=DIM;buildBox(v3(1,1,1));
-  const out=PROBLEMS.map((p,i)=>{const c=computeCut(["P","Q","R"].map(k=>A(p[k])));return `(${i+1}) ${classify(c.sec)} 頂点${c.sec.length} 立体${c.pieces.length}`;});
-  buildBox(keep);return out;
+  const out=[],keep=[S.set,S.idx];
+  for(const s of SETS) flat(s.key).forEach((p,i)=>{
+    load(s.key,i);S.answer=true;const a=answerLines();
+    out.push(`${s.name} ${p.title}：${a.main.join(' ／ ')}`);
+  });
+  load(keep[0],keep[1]);return out;
 };
 
 /* 指で操作する端末では、案内文を指の操作に合わせる */
@@ -811,7 +1217,7 @@ if(window.matchMedia&&matchMedia('(hover:none) and (pointer:coarse)').matches)
   $('tip').textContent='指でなぞって回転　／　2本指で拡大・縮小';
 
 buildFreeRows();
-load(0);
+load('11',0);
 </script>
 </body>
 </html>
