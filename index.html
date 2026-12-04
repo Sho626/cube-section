@@ -1304,34 +1304,51 @@ function unproject(m){
   }
   if(best) return {p:best.p,k:best.k};
   const zk=rot(k).Z,z0=rot(sub(base,CENTER)).Z;
-  return {p:Math.abs(zk)<1e-9?base:add(base,mul(k,-z0/zk)),k:null};
+  return {p:Math.abs(zk)<1e-9?base:add(base,mul(k,-z0/zk)),k:'bg'};   // 立体のない所：書いた位置のまま動かさない
 }
-/* 書いた点の、いまの画面での位置（切り離した立体の動きに合わせる。見えない立体の上なら null） */
-function inkScreen(pt){
-  let o=null,g=null;
-  if(S.prob.type==='show'){
-    if(pt.k!=null){const h=piecesShown().find(x=>x.pc===S.pieces[pt.k]);if(!h) return null;o=h.o;g=pt.k;}
-  }else if(solidModeNow()){
-    let side=pt.k;
-    if(side==null){const v=dot(S.cut.n,pt.p)-S.cut.d;side=Math.abs(v)<1e-6*MAXD?null:Math.sign(v);}
-    const list=piecesShown(),h=side==null?list[list.length-1]:list.find(x=>x.pc.side===side);
-    if(!h) return null;o=h.o;g=h.pc.side;
+/* 書いた点の、いまの画面での位置（切り離した立体の動きに合わせる。見えない立体の上なら null）
+   V：drawInk のはじめに作る、いまの見え方の情報（表示中の立体・ずらす量・手前をさえぎる面） */
+function inkView(){
+  const solid=S.prob.type==='show'||solidModeNow();
+  if(!solid) return {solid:false};
+  const list=piecesShown(),faces=[];
+  for(const x of list) for(const pa of x.pc.parts) for(const f of pa.faces){
+    if(f.internal) continue;
+    faces.push({n:f.n,sgn:f.sgn,poly:f.poly.map(q=>add(q,x.o))});
   }
-  const s=scr(pt.p,o);s.g=g;
-  s.vis=o||S.prob.type==='show'?true:!occluded(pt.p,SOLID.faces,VIEW);
+  return {solid:true,list,faces};
+}
+function inkScreen(pt,V){
+  V=V||inkView();
+  if(pt.k==='bg'){const s=scr(pt.p);s.g='bg';s.off=0;s.vis=true;return s;}
+  let h=null;
+  if(V.solid){
+    if(S.prob.type==='show'){
+      if(pt.k==null) h={o:null,key:null};
+      else{h=V.list.find(x=>x.pc===S.pieces[pt.k]);if(!h) return null;h={o:h.o,key:pt.k};}
+    }else{
+      let side=pt.k;
+      if(side==null){const v=dot(S.cut.n,pt.p)-S.cut.d;side=Math.abs(v)<1e-6*MAXD?null:Math.sign(v);}
+      const x=side==null?V.list[V.list.length-1]:V.list.find(y=>y.pc.side===side);
+      if(!x) return null;h={o:x.o,key:x.pc.side};
+    }
+  }
+  const o=h?h.o:null,s=scr(pt.p,o);s.g=h?h.key:null;s.off=o?len(o):0;
+  s.vis=!occluded(o?add(pt.p,o):pt.p,V.solid?V.faces:SOLID.faces,VIEW);
   return s;
 }
 function drawInk(){
-  const list=inkStrokes();
+  const list=inkStrokes();if(!list.length) return;
+  const V=inkView(),dim=V.solid?0:.3;   // 立体をぬって見せているときは、かげに入った書き込みは出さない（線だけの図ではうすく出す）
   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
   for(const st of list){
-    st.scr=st.pts.map(inkScreen);
+    st.scr=st.pts.map(pt=>inkScreen(pt,V));
     ctx.strokeStyle=st.color;ctx.fillStyle=st.color;ctx.lineWidth=st.w;
-    if(st.pts.length===1){const s=st.scr[0];if(s){ctx.globalAlpha=s.vis?1:.3;ctx.beginPath();ctx.arc(s.x,s.y,st.w*0.8,0,Math.PI*2);ctx.fill();}continue;}
+    if(st.pts.length===1){const s=st.scr[0];if(s){ctx.globalAlpha=s.vis?1:dim;ctx.beginPath();ctx.arc(s.x,s.y,st.w*0.8,0,Math.PI*2);ctx.fill();}continue;}
     for(let i=1;i<st.scr.length;i++){
       const a=st.scr[i-1],b=st.scr[i];if(!a||!b) continue;
-      if(a.g!==b.g) continue;   // 切り離した別々の立体の上の点どうしはつながない
-      ctx.globalAlpha=a.vis&&b.vis?1:.3;
+      if(a.g!==b.g&&(a.off>1e-9||b.off>1e-9)) continue;   // 別々の立体の上の点や、立体と立体のない所の点どうしはつながない
+      ctx.globalAlpha=a.vis&&b.vis?1:dim;if(!ctx.globalAlpha) continue;
       ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
     }
   }
