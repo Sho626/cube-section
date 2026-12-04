@@ -33,6 +33,14 @@ canvas.dragging{cursor:grabbing}
 canvas.onpoint{cursor:move}
 #probTitle{position:absolute;left:16px;top:12px;font-size:20px;font-weight:700;pointer-events:none}
 #tip{position:absolute;left:16px;bottom:12px;font-size:13px;color:var(--sub);pointer-events:none}
+canvas.inking{cursor:crosshair}
+/* 書き込みの道具（図の右上に縦に並べる） */
+#inkBar{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;align-items:center;background:rgba(255,255,255,.88);border:1px solid var(--line);border-radius:12px;padding:6px}
+#inkBar button{width:44px;min-height:38px;padding:4px 0;font-size:12px;font-weight:700;border-radius:8px}
+#inkBar button.col{width:30px;min-height:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #c9ced6}
+#inkBar button.col.on{box-shadow:0 0 0 3px var(--ink)}
+#inkBar .more{display:flex;flex-direction:column;gap:6px;align-items:center}
+#inkBar .more.hide{display:none}
 aside{width:360px;padding:14px 16px 16px 4px;display:flex;flex-direction:column;gap:12px;overflow:auto}
 .box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
 .box h2{font-size:13px;color:var(--sub);margin:0 0 8px;font-weight:600}
@@ -72,7 +80,11 @@ select{padding:5px 4px;border:1px solid #c9ced6;border-radius:6px;font-size:15px
   main{display:block}
   #stage{position:sticky;top:0;z-index:5;height:50vh;height:50svh;min-height:280px;margin:0 0 10px;border-radius:0;border-width:0 0 1px;box-shadow:0 4px 10px rgba(0,0,0,.06)}
   #probTitle{font-size:16px;left:12px;top:8px}
-  #tip{font-size:12px;left:12px;bottom:8px;right:12px}
+  #tip{font-size:12px;left:12px;bottom:8px;right:64px}
+  #inkBar{right:6px;top:6px;padding:4px;gap:4px}
+  #inkBar .more{gap:4px}
+  #inkBar button{width:42px;min-height:34px}
+  #inkBar button.col{width:28px;height:28px;min-height:28px}
   aside{width:auto;padding:0 10px 24px;overflow:visible}
   .row button{padding:11px 10px}
   .prow{grid-template-columns:20px auto minmax(0,1fr) auto 64px auto;gap:5px;font-size:14px}
@@ -92,7 +104,18 @@ select{padding:5px 4px;border:1px solid #c9ced6;border-radius:6px;font-size:15px
   <div id="stage">
     <canvas id="cv"></canvas>
     <div id="probTitle"></div>
-    <div id="tip">ドラッグで回転　／　ホイールで拡大・縮小　／　キー：← → 問題切替、スペース 次の線</div>
+    <div id="inkBar">
+      <button id="iPen" title="ペンで書き込む（Apple Pencilはいつでも書けます）">ペン</button>
+      <button id="iErase" title="書き込みを消す">消す</button>
+      <div class="more" id="inkMore">
+        <button class="col on" data-c="#d6452a" style="background:#d6452a" title="赤"></button>
+        <button class="col" data-c="#2563c9" style="background:#2563c9" title="青"></button>
+        <button class="col" data-c="#1d2430" style="background:#1d2430" title="黒"></button>
+        <button id="iUndo" title="1つ戻す">戻す</button>
+        <button id="iClear" title="書き込みを全部消す">全消し</button>
+      </div>
+    </div>
+    <div id="tip">ドラッグで回転　／　ホイールで拡大・縮小　／　「ペン」で書き込み　／　キー：← → 問題切替</div>
   </div>
   <aside>
     <div class="box" id="qBox">
@@ -692,6 +715,7 @@ function load(set,i){
   $('showBox').style.display=cut?'none':'';
   if(!cut) buildShowBox();
   renderNums();syncFree();refresh(false);
+  if(typeof updateInkBar==='function'&&$('inkMore')) updateInkBar();
 }
 function refresh(keep){
   const p=S.prob;
@@ -891,7 +915,8 @@ function piecesShown(){
   return cut.pieces.filter(pc=>!(S.hide===1&&pc.color==='blue')&&!(S.hide===2&&pc.color==='yellow'))
     .map(pc=>({pc,o:mul(cut.n,pc.side*0.34*MAXD*S.split)}));
 }
-function draw(){
+function draw(){drawScene();drawInk();}
+function drawScene(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.clearRect(0,0,W,H);
   VIEW=viewDir();
@@ -1178,7 +1203,15 @@ const clampZoom=z=>Math.max(.5,Math.min(2.5,z));
 function pinchDist(){const [a,b]=[...touches.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1;}
 cv.addEventListener('pointerdown',e=>{
   e.preventDefault();
+  const pen=e.pointerType==='pen';
+  if(pen) INK.penAt=performance.now();
+  if(e.pointerType==='touch'&&(INK.cur&&INK.cur.pen||performance.now()-INK.penAt<800)) return;  // ペンで書いている間の手のひらは無視
   try{cv.setPointerCapture(e.pointerId);}catch(_){}
+  if(pen||(INK.mode!=='off'&&touches.size===0)){
+    if(!pen) touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    inkStart(e,pen);return;
+  }
+  if(INK.cur&&!INK.cur.pen) inkCancel();       // 指で書いている途中に2本目の指：書くのをやめて拡大・縮小へ
   touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(touches.size>=2){                 // 2本目の指：回転・点の移動をやめて拡大・縮小へ
     drag=null;pinch={d:pinchDist(),z:S.zoom};cv.classList.remove('dragging','onpoint');return;
@@ -1189,6 +1222,9 @@ cv.addEventListener('pointerdown',e=>{
   cv.classList.add(k>=0?'onpoint':'dragging');
 });
 cv.addEventListener('pointermove',e=>{
+  if(e.pointerType==='pen') INK.penAt=performance.now();
+  if(INK.cur&&INK.cur.id===e.pointerId){inkMove(e);return;}
+  if(INK.mode!=='off'&&!drag&&!pinch) return;
   if(touches.has(e.pointerId)) touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pinch){
     if(touches.size>=2){S.zoom=clampZoom(pinch.z*pinchDist()/pinch.d);draw();}
@@ -1208,6 +1244,7 @@ cv.addEventListener('pointermove',e=>{
   drag.x=e.clientX;drag.y=e.clientY;draw();
 });
 function endPointer(e,cancel){
+  if(INK.cur&&INK.cur.id===e.pointerId){touches.delete(e.pointerId);inkEnd();return;}
   touches.delete(e.pointerId);
   cv.classList.remove('dragging');
   if(pinch){if(touches.size<2) pinch=null;drag=null;return;}  // 拡大・縮小のあとは、指を全部離すまで回転しない
@@ -1234,6 +1271,126 @@ window.addEventListener('keydown',e=>{
   else if(e.key===' '){e.preventDefault();if(S.prob.type==='cut') $('bNext').click();}
 });
 
+/* ---------- 書き込み（Apple Pencil・ペン） ----------
+   書いた点は立体の面の上の3次元の点として覚えるので、図を回しても線が面に付いたまま動く。
+   Apple Pencilはいつでも書ける（指は回転のまま）。「ペン」を押すと指・マウスでも書ける。 */
+const INK={mode:'off',color:'#d6452a',store:new Map(),cur:null,penAt:0};
+const inkKey=()=>S.set==='free'?'free':S.set+':'+S.idx;
+function inkStrokes(){const k=inkKey();if(!INK.store.has(k)) INK.store.set(k,[]);return INK.store.get(k);}
+const solidModeNow=()=>S.prob.type==='cut'&&S.cut&&S.cut.secs.length>0&&(S.split>0.001||S.hide>0);
+function inkSurfaces(){
+  if(S.prob.type==='show') return piecesShown().map(x=>({faces:x.pc.parts.flatMap(pa=>pa.faces),o:x.o,k:S.pieces.indexOf(x.pc)}));
+  if(solidModeNow()) return piecesShown().map(x=>({faces:x.pc.parts.flatMap(pa=>pa.faces),o:x.o,k:x.pc.side}));
+  return [{faces:SOLID.faces,o:null,k:null}];
+}
+/* 画面上の点 → 立体の手前の面の上の点（面がなければ図の中心の深さの点） */
+function unproject(m){
+  const o=scr(CENTER),ex=scr(add(CENTER,v3(1,0,0))),ey=scr(add(CENTER,v3(0,1,0))),ez=scr(add(CENTER,v3(0,0,1)));
+  const r1=v3(ex.x-o.x,ey.x-o.x,ez.x-o.x),r2=v3(ex.y-o.y,ey.y-o.y,ez.y-o.y);
+  const a=dot(r1,r1),b=dot(r1,r2),d=dot(r2,r2),det=a*d-b*b;if(Math.abs(det)<1e-12) return null;
+  const dx=m.x-o.x,dy=m.y-o.y,l1=(d*dx-b*dy)/det,l2=(a*dy-b*dx)/det;
+  const base=add(CENTER,add(mul(r1,l1),mul(r2,l2))),k=nrm(cross(r1,r2));
+  const eps=1e-6*Math.max(1,MAXD);let best=null;
+  for(const sf of inkSurfaces()){
+    const b0=sf.o?sub(base,sf.o):base;
+    for(const f of sf.faces){
+      if(f.internal) continue;
+      const nk=dot(f.n,k);if(Math.abs(nk)<1e-9) continue;
+      const h=add(b0,mul(k,dot(f.n,sub(f.poly[0],b0))/nk));
+      if(!inFace(h,f,eps)) continue;
+      const z=rot(sub(sf.o?add(h,sf.o):h,CENTER)).Z;
+      if(!best||z>best.z) best={p:h,k:sf.k,z};
+    }
+  }
+  if(best) return {p:best.p,k:best.k};
+  const zk=rot(k).Z,z0=rot(sub(base,CENTER)).Z;
+  return {p:Math.abs(zk)<1e-9?base:add(base,mul(k,-z0/zk)),k:null};
+}
+/* 書いた点の、いまの画面での位置（切り離した立体の動きに合わせる。見えない立体の上なら null） */
+function inkScreen(pt){
+  let o=null,g=null;
+  if(S.prob.type==='show'){
+    if(pt.k!=null){const h=piecesShown().find(x=>x.pc===S.pieces[pt.k]);if(!h) return null;o=h.o;g=pt.k;}
+  }else if(solidModeNow()){
+    let side=pt.k;
+    if(side==null){const v=dot(S.cut.n,pt.p)-S.cut.d;side=Math.abs(v)<1e-6*MAXD?null:Math.sign(v);}
+    const list=piecesShown(),h=side==null?list[list.length-1]:list.find(x=>x.pc.side===side);
+    if(!h) return null;o=h.o;g=h.pc.side;
+  }
+  const s=scr(pt.p,o);s.g=g;
+  s.vis=o||S.prob.type==='show'?true:!occluded(pt.p,SOLID.faces,VIEW);
+  return s;
+}
+function drawInk(){
+  const list=inkStrokes();
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  for(const st of list){
+    st.scr=st.pts.map(inkScreen);
+    ctx.strokeStyle=st.color;ctx.fillStyle=st.color;ctx.lineWidth=st.w;
+    if(st.pts.length===1){const s=st.scr[0];if(s){ctx.globalAlpha=s.vis?1:.3;ctx.beginPath();ctx.arc(s.x,s.y,st.w*0.8,0,Math.PI*2);ctx.fill();}continue;}
+    for(let i=1;i<st.scr.length;i++){
+      const a=st.scr[i-1],b=st.scr[i];if(!a||!b) continue;
+      if(a.g!==b.g) continue;   // 切り離した別々の立体の上の点どうしはつながない
+      ctx.globalAlpha=a.vis&&b.vis?1:.3;
+      ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+function inkAddPoint(e){
+  const m=canvasPos(e),last=INK.cur.lastM;
+  const dist=last?Math.hypot(m.x-last.x,m.y-last.y):0;
+  if(last&&dist<2) return;
+  const n=last?Math.max(1,Math.ceil(dist/6)):1;     // 速く動かしても面の折れ目に沿うよう、間の点も足す
+  for(let i=1;i<=n;i++){
+    const q=last?{x:last.x+(m.x-last.x)*i/n,y:last.y+(m.y-last.y)*i/n}:m;
+    const u=unproject(q);if(u) INK.cur.stroke.pts.push(u);
+  }
+  INK.cur.lastM=m;
+}
+function inkErase(e){
+  const m=canvasPos(e),list=inkStrokes();let hit=false;
+  for(let i=list.length-1;i>=0;i--){
+    const sc=list[i].scr||[];
+    if(sc.some(s=>s&&Math.hypot(s.x-m.x,s.y-m.y)<16)){list.splice(i,1);hit=true;}
+  }
+  if(hit){draw();updateInkBar();}
+}
+function inkStart(e,pen){
+  const erase=INK.mode==='erase';
+  INK.cur={id:e.pointerId,pen,erase,lastM:null,stroke:erase?null:{color:INK.color,w:3,pts:[]}};
+  if(erase){inkErase(e);return;}
+  inkStrokes().push(INK.cur.stroke);inkAddPoint(e);draw();updateInkBar();
+}
+function inkMove(e){
+  if(INK.cur.erase){inkErase(e);return;}
+  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];
+  for(const ev of (evs.length?evs:[e])) inkAddPoint(ev);
+  draw();
+}
+function inkEnd(){
+  const c=INK.cur;INK.cur=null;
+  if(c&&c.stroke&&!c.stroke.pts.length){const l=inkStrokes(),i=l.indexOf(c.stroke);if(i>=0) l.splice(i,1);}
+  draw();updateInkBar();
+}
+function inkCancel(){
+  const c=INK.cur;INK.cur=null;
+  if(c&&c.stroke){const l=inkStrokes(),i=l.indexOf(c.stroke);if(i>=0) l.splice(i,1);}
+  draw();updateInkBar();
+}
+function updateInkBar(){
+  $('iPen').classList.toggle('on',INK.mode==='pen');
+  $('iErase').classList.toggle('on',INK.mode==='erase');
+  $('inkMore').classList.toggle('hide',INK.mode==='off'&&!inkStrokes().length);
+  document.querySelectorAll('#inkBar .col').forEach(b=>b.classList.toggle('on',b.dataset.c===INK.color));
+  cv.classList.toggle('inking',INK.mode!=='off');
+}
+$('iPen').onclick=()=>{INK.mode=INK.mode==='pen'?'off':'pen';updateInkBar();};
+$('iErase').onclick=()=>{INK.mode=INK.mode==='erase'?'off':'erase';updateInkBar();};
+document.querySelectorAll('#inkBar .col').forEach(b=>b.onclick=()=>{INK.color=b.dataset.c;if(INK.mode==='erase') INK.mode='pen';updateInkBar();});
+$('iUndo').onclick=()=>{inkStrokes().pop();draw();updateInkBar();};
+$('iClear').onclick=()=>{inkStrokes().length=0;draw();updateInkBar();};
+
 /* ---------- サイズ ---------- */
 function resize(){
   const r=cv.getBoundingClientRect();DPR=window.devicePixelRatio||1;
@@ -1253,7 +1410,7 @@ window.__check=()=>{
 
 /* 指で操作する端末では、案内文を指の操作に合わせる */
 if(window.matchMedia&&matchMedia('(hover:none) and (pointer:coarse)').matches)
-  $('tip').textContent='指でなぞって回転　／　2本指で拡大・縮小';
+  $('tip').textContent='指で回転　／　2本指で拡大・縮小　／　ペンで書き込み';
 
 buildFreeRows();
 load('11',0);
