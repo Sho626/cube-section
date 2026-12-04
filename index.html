@@ -12,12 +12,17 @@
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;font-family:"Yu Gothic","YuGothic","游ゴシック","Hiragino Sans",sans-serif;font-weight:500;color:var(--ink);background:var(--bg);display:flex;flex-direction:column}
-header{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line)}
+header{display:flex;align-items:center;gap:10px 14px;flex-wrap:nowrap;padding:8px 16px;background:#fff;border-bottom:1px solid var(--line)}
 h1{font-size:18px;margin:0 4px 0 0;white-space:nowrap}
-.sets{display:flex;gap:6px}
+.sets{display:flex;gap:6px;flex:0 0 auto}
+.sets button,.nums button{white-space:nowrap}
 .sets button{font-weight:700}
-.nums{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;flex:1 1 100%}
-.grp{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+/* 問題の選び方：まとまり（トレーニング①など）を選ぶ欄＋そのまとまりの問題ボタン＋前後の矢印を1行に */
+.nums{display:flex;flex-wrap:nowrap;gap:8px;align-items:center;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.grp{display:flex;flex-wrap:nowrap;gap:5px;align-items:center;flex:0 0 auto}
+#grpSel{flex:0 0 auto;font-weight:700;font-size:15px;padding:7px 6px;border:1px solid #c9ced6;border-radius:8px;background:#fff}
+.navs{display:flex;gap:5px;flex:0 0 auto}
+.navs button{min-width:40px;padding:7px 8px}
 .gl{font-size:12.5px;color:var(--sub);font-weight:700;margin-right:2px;white-space:nowrap}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer;border:1px solid #c9ced6;background:#fff;border-radius:8px;padding:8px 12px;font-size:15px;line-height:1.2;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -71,12 +76,15 @@ select{padding:5px 4px;border:1px solid #c9ced6;border-radius:6px;font-size:15px
   /* スマホ・縦長タブレット：ページ全体を普通にスクロールさせ、図は上に貼り付けて常に見えるようにする */
   html,body{height:auto}
   body{display:block}
-  header{padding:8px 10px;gap:8px}
-  h1{font-size:16px}
-  /* 問題ボタンは横にスクロールする1列にして、図をすぐ下に見せる */
-  .nums{gap:6px 14px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
-  .grp{flex:0 0 auto;flex-wrap:nowrap}
-  .nums button{min-width:40px;padding:8px 6px;font-size:14px;flex:0 0 auto}
+  /* スマホ・縦長タブレット：見出しを省き、回の切り替えと問題選びを1行にまとめる（はみ出す分は横にスクロール） */
+  header{padding:6px 8px;gap:8px}
+  @media (max-width:560px){header{flex-wrap:wrap;gap:6px}.nums{flex:1 1 100%;order:3}.navs{margin-left:auto}}   /* スマホは「回」と「問題」の2行 */
+  h1{display:none}
+  .sets{gap:4px}
+  .sets button{padding:7px 9px;font-size:14px}
+  .nums{gap:6px;padding-bottom:2px}
+  #grpSel{font-size:16px;padding:6px 4px}
+  .nums button{min-width:38px;padding:7px 6px;font-size:14px;flex:0 0 auto}
   main{display:block}
   #stage{position:sticky;top:0;z-index:5;height:50vh;height:50svh;min-height:280px;margin:0 0 10px;border-radius:0;border-width:0 0 1px;box-shadow:0 4px 10px rgba(0,0,0,.06)}
   #probTitle{font-size:16px;left:12px;top:8px}
@@ -99,6 +107,7 @@ select{padding:5px 4px;border:1px solid #c9ced6;border-radius:6px;font-size:15px
   <h1>立方体の切り口</h1>
   <div class="sets" id="sets"></div>
   <div class="nums" id="nums"></div>
+  <div class="navs" id="navs"></div>
 </header>
 <main>
   <div id="stage">
@@ -978,20 +987,30 @@ function renderNums(){
     b.onclick=()=>load(k,0);sets.appendChild(b);
   });
   const box=$('nums');box.innerHTML='';
-  if(S.set==='free'){box.style.display='none';return;}
-  box.style.display='';
-  let idx=0;
-  for(const g of SETS.find(s=>s.key===S.set).groups){
-    const div=document.createElement('div');div.className='grp';
-    if(g.label){const sp=document.createElement('span');sp.className='gl';sp.textContent=g.label;div.appendChild(sp);}
-    for(const it of g.items){
-      const i=idx++;
-      const b=document.createElement('button');b.textContent=it.btn;
-      if(S.idx===i){b.classList.add('on');setTimeout(()=>b.scrollIntoView({block:'nearest',inline:'nearest'}),0);}
-      b.onclick=()=>load(S.set,i);div.appendChild(b);
-    }
-    box.appendChild(div);
+  const nav=$('navs');nav.innerHTML='';
+  if(S.set==='free'){box.style.display='none';nav.style.display='none';return;}
+  box.style.display='';nav.style.display='';
+  const groups=SETS.find(s=>s.key===S.set).groups,starts=[];
+  let n=0,gi=0;
+  groups.forEach((g,k)=>{starts.push(n);if(S.idx>=n&&S.idx<n+g.items.length) gi=k;n+=g.items.length;});
+  if(groups.length>1){
+    const sel=document.createElement('select');sel.id='grpSel';sel.setAttribute('aria-label','問題のまとまり');
+    groups.forEach((g,k)=>{const o=document.createElement('option');o.value=k;o.textContent=g.label;if(k===gi) o.selected=true;sel.appendChild(o);});
+    sel.onchange=()=>load(S.set,starts[+sel.value]);
+    box.appendChild(sel);
   }
+  const div=document.createElement('div');div.className='grp';
+  groups[gi].items.forEach((it,j)=>{
+    const i=starts[gi]+j;
+    const b=document.createElement('button');b.textContent=it.btn;
+    if(S.idx===i){b.classList.add('on');setTimeout(()=>b.scrollIntoView({block:'nearest',inline:'nearest'}),0);}
+    b.onclick=()=>load(S.set,i);div.appendChild(b);
+  });
+  box.appendChild(div);
+  [['◀','前の問題',-1],['▶','次の問題',1]].forEach(([t,tt,d])=>{
+    const b=document.createElement('button');b.textContent=t;b.title=tt;b.setAttribute('aria-label',tt);
+    b.onclick=()=>load(S.set,(S.idx+d+n)%n);nav.appendChild(b);
+  });
 }
 function buildShowBox(){
   const p=S.prob,box=$('views');box.innerHTML='';
