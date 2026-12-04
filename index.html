@@ -423,9 +423,48 @@ const OY3={type:'cut',btn:'3',title:'応用問題に挑戦 3',
   parts:()=>[boxPart(M1),boxPart(M2)],pts:[['B',M2.A],['C',M2.F],['D',M2.C]],vlabels:[['A',M2.D]],
   marks:[[M1.E,M1.F,'6cm'],[M2.A,M2.E,'3cm']],vol:{name:'A',p:M2.D}};
 
+/* 例題4・類題4（切り口が平行四辺形）、例題5・類題5（切り口が台形） */
+const NOTE_PARA=['向かい合う面の切り口は平行になるので、切り口は平行四辺形になります。',
+  '切り口が平行四辺形のときは、EP＋GR＝FQ＋HD（向かい合う高さの和が同じ）です。',
+  '同じ立体をもう1つ上から重ねると直方体ができるので、体積は（底面積）×（EP＋GR）÷2 で求められます。'];
+const VL=c=>[...VN].map(k=>[k,c[k]]);
+const REI=(()=>{
+  const out=[];
+  let c=corners(0,0,0,4,5,4);
+  out.push({type:'cut',btn:'例題4',title:'例題4（切り口が平行四辺形）',
+    q:'四角形DPQRは、直方体を1つの平面で切ったときの切り口で、CR＝2cm、FQ＝1cmです。(1) EPの長さは何cmですか。(2) 切り分けられた2つの立体のうち、頂点Eをふくむ方の立体の体積は何cm³ですか。',
+    parts:()=>[boxPart(c)],pts:[['D',c.D],['Q',on(c.F,c.B,1)],['R',on(c.C,c.G,2)],['P',on(c.E,c.A,3)]],
+    marks:[[c.E,c.F,'4cm'],[c.F,c.G,'5cm'],[c.C,c.G,'4cm',3]],
+    asks:[{name:'EP',from:c.E,to:c.A}],vlabels:VL(c),vol:{name:'E',p:c.E},note:NOTE_PARA});
+  const c2=corners(0,0,0,6,6,8);
+  out.push({type:'cut',btn:'類題4',title:'類題4（切り口が平行四辺形）',
+    q:'四角形DPQRは、直方体を1つの平面で切ったときの切り口で、EP＝6cm、FQ＝3cmです。(1) GRの長さは何cmですか。(2) 切り分けられた2つの立体のうち、頂点Eをふくむ方の立体の体積は何cm³ですか。',
+    parts:()=>[boxPart(c2)],pts:[['D',c2.D],['P',on(c2.E,c2.A,6)],['Q',on(c2.F,c2.B,3)],['R',on(c2.G,c2.C,5)]],
+    marks:[[c2.E,c2.F,'6cm'],[c2.F,c2.G,'6cm'],[c2.C,c2.G,'8cm',3],[c2.E,on(c2.E,c2.A,6),'6cm']],
+    asks:[{name:'GR',from:c2.G,to:c2.C}],vlabels:VL(c2),vol:{name:'E',p:c2.E},note:NOTE_PARA});
+  const c3=corners(0,0,0,6,6,6);
+  out.push({type:'cut',btn:'例題5',title:'例題5（切り口が台形）',
+    q:'四角形PEGQは、1辺6cmの立方体を1つの平面で切ったときの切り口で、BP＝2cmです。切り分けられた2つの立体のうち、頂点Fをふくむ方の立体の体積は何cm³ですか。',
+    parts:()=>[boxPart(c3)],pts:[['P',on(c3.B,c3.A,2)],['E',c3.E],['G',c3.G],['Q',on(c3.B,c3.C,2)]],
+    marks:[[c3.E,c3.F,'6cm'],[c3.B,on(c3.B,c3.A,2),'2cm']],vlabels:VL(c3),vol:{name:'F',p:c3.F},
+    note:['PQとEGは平行なので、三角形BQPと三角形FGEは相似で、BQ＝BP＝2cmです。',
+      'EP、GQ、FBをのばすと1点Oで交わります。Fをふくむ方の立体は、三角すいO-FGEから三角すいO-BQPを取りのぞいた形です。',
+      '相似比は2：6＝1：3なので、OB＝3cm。54−2＝52cm³（体積比は1：27）。']});
+  const c4=corners(0,0,0,6,6,6);
+  out.push({type:'cut',btn:'類題5',title:'類題5（切り口が台形）',
+    q:'四角形DEPQは、1辺6cmの立方体を1つの平面で切ったときの切り口で、BP＝3cmです。切り分けられた2つの立体のうち、頂点Aをふくむ方の立体の体積は何cm³ですか。',
+    parts:()=>[boxPart(c4)],pts:[['D',c4.D],['E',c4.E],['P',on(c4.B,c4.F,3)],['Q',on(c4.B,c4.C,3)]],
+    marks:[[c4.E,c4.F,'6cm']],vlabels:VL(c4),vol:{name:'A',p:c4.A},
+    note:['DEとPQは平行なので、三角形BPQと三角形AEDは相似で、BQ＝BP＝3cmです。',
+      'EP、DQ、ABをのばすと1点で交わります。Aをふくむ方の立体は、大きい三角すいから小さい三角すいを取りのぞいた形です。',
+      '相似比は3：6＝1：2なので、体積比は1：8になります。']});
+  return out;
+})();
+
 const SETS=[
   {key:'11',name:'第11回',groups:[{label:'',items:P11}]},
   {key:'14',name:'第14回',groups:[
+    {label:'例題・類題',items:REI},
     {label:'トレーニング①',items:T1},{label:'トレーニング②',items:T2},{label:'トレーニング③',items:T3},
     {label:'記述①',items:[K1,K2,K3]},{label:'記述②',items:[KJ2]},{label:'応用',items:[OY3]}]},
 ];
